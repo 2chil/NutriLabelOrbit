@@ -3,6 +3,26 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('nutrilabelorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-BL2QETL5KJ');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BL2QETL5KJ"></script>
 <title>NutriLabelOrbit — FDA Nutrition Facts Label &amp; Recipe Calculator</title>
 <meta name="description" content="Free browser-local FDA Nutrition Facts label generator with 21 CFR 101.9 rounding and %DV (vertical, tabular, linear) plus a recipe nutrition calculator." />
 <link rel="canonical" href="https://nutrilabelorbit.runlocaltools.com/" />
@@ -42,7 +62,14 @@
       "operatingSystem": "Any (web browser)",
       "browserRequirements": "Modern browser with JavaScript (Chrome, Edge, Firefox, Safari)",
       "offers": [
-        { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free" }
+        { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free" },
+        {
+          "@type": "Offer",
+          "name": "NutriLabelOrbit Pro — Lifetime License",
+          "price": "19",
+          "priceCurrency": "USD",
+          "url": "https://2chil.gumroad.com/l/nutrilabelorbit-pro"
+        }
       ],
       "featureList": [
         "FDA Nutrition Facts label generator in Vertical, Tabular and Linear layouts (2020+ 21 CFR 101.9 style)",
@@ -65,7 +92,7 @@
         {
           "@type": "Question",
           "name": "Does NutriLabelOrbit upload my recipe?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. Everything runs in your browser tab. Recipe names, ingredient weights and nutrient values never leave your device: the page loads only its own files, has no analytics, no advertisements and no cookies. JSON backups and autosave stay in your browser." }
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Everything runs in your browser tab. Recipe names, ingredient weights and nutrient values never leave your device: the page loads only its own files. Google Analytics 4 (anonymous page-visit counts) runs only after you accept cookies — analytics_storage is denied by default (Consent Mode v2), and no recipe or nutrient value is ever sent. JSON backups and autosave stay in your browser." }
         },
         {
           "@type": "Question",
@@ -94,8 +121,8 @@
         },
         {
           "@type": "Question",
-          "name": "What will NutriLabelOrbit Pro include?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Pro is planned as a one-time $19 lifetime license: unlimited saved recipes, bilingual EN/ES labels, batch ZIP export, custom brand templates and print sheets. It is not on sale yet; the free tool stays free." }
+          "name": "What is NutriLabelOrbit Pro and how much does it cost?",
+          "acceptedAnswer": { "@type": "Answer", "text": "NutriLabelOrbit Pro is an optional one-time $19 lifetime license: unlimited saved recipes in a local library (free: 1 saved recipe), batch label ZIP (nutrilabelorbit-labels.zip with a PDF, SVG and JSON backup per saved recipe), a bilingual English/Spanish panel (Datos de Nutrición), and a brand logo + custom footer on exports. The free tool stays free. Buy on Gumroad at https://2chil.gumroad.com/l/nutrilabelorbit-pro; open the Pro section on nutrilabelorbit.runlocaltools.com, click Already bought? Activate license, paste the key and press Activate license. The key is verified with Gumroad's license API in that browser only." }
         }
       ]
     }
@@ -236,6 +263,24 @@
         </div>
       </div>
 
+      <div class="card" id="brand-card">
+        <h2>Brand &amp; language <span class="pro-tag">Pro</span></h2>
+        <p class="card-sub">Optional extras for a finished label: a bilingual English / Spanish panel, your own brand footer line on every export, and your logo on the PDF label sheet. Free plan: off. <a href="#pro">See Pro ($19 once)</a>.</p>
+        <div class="brand-grid">
+          <label class="check-opt"><input type="checkbox" id="pro-bilingual" /> Bilingual label — English + Español (adds a Spanish "Datos de Nutrición" panel under the English panel)</label>
+          <div class="field">
+            <label for="brand-footer">Custom brand footer (printed under the disclaimer on every export)</label>
+            <input type="text" id="brand-footer" maxlength="90" placeholder="e.g. © Maple Ridge Bakery · handmade in Austin, TX" />
+          </div>
+          <div class="field">
+            <label for="brand-logo">Logo on the PDF label sheet (PNG or JPG, max 2 MB)</label>
+            <input type="file" id="brand-logo" accept="image/png,image/jpeg" />
+            <button type="button" class="btn-secondary btn-sm" id="brand-logo-clear">Remove logo</button>
+          </div>
+          <div id="brand-logo-preview" class="brand-logo-preview"></div>
+        </div>
+      </div>
+
       <div class="card">
         <h2>Rounding basis &amp; % Daily Value</h2>
         <p class="card-sub">How each declared value was produced from the raw per-serving amount. %DV uses the unrounded amount (21 CFR 101.9(d)(7)(ii) allows the declared or the actual amount) against the Daily Values for adults on a 2,000 kcal diet — 21 CFR 101.9(c)(9), (c)(8)(iv).</p>
@@ -325,6 +370,22 @@
         <div class="preview-actions" style="margin-top:12px">
           <button class="btn-primary btn-sm" id="btn-use-for-label" type="button">Use for label →</button>
         </div>
+      </div>
+
+      <div class="card" id="library-card">
+        <h2>Saved recipe library <span class="pro-tag">Pro</span></h2>
+        <p class="card-sub">Save the current label and recipe in this browser and load it again in one click. The free plan keeps <strong>1 saved recipe</strong>; Pro keeps <strong>unlimited</strong> recipes and downloads all of them as one batch ZIP (<code>nutrilabelorbit-labels.zip</code>: a PDF, SVG and JSON backup per recipe).</p>
+        <div class="lib-save-row">
+          <div class="field">
+            <label for="lib-name">Name for this saved recipe</label>
+            <input type="text" id="lib-name" maxlength="80" placeholder="e.g. Oatmeal chocolate chip cookie" />
+          </div>
+          <button type="button" class="btn-primary btn-sm" id="lib-save">Save current recipe</button>
+          <button type="button" class="btn-secondary btn-sm" id="lib-zip">Download batch ZIP (.zip)</button>
+        </div>
+        <div class="lib-count" id="lib-count">0 saved recipes</div>
+        <div id="lib-list" class="lib-list"></div>
+        <p class="hint-line">Saved recipes stay in this browser's localStorage only. The batch ZIP is generated locally (no upload) and needs Pro.</p>
       </div>
     </div>
 
@@ -416,24 +477,38 @@
       <div class="feature"><span class="num">B</span><h3>Rounding basis shown</h3><p>Every declared amount and %DV is displayed next to the raw value and the rule that produced it — calories, fats, sodium, cholesterol, carbohydrates and vitamin increments.</p></div>
       <div class="feature"><span class="num">C</span><h3>Recipe calculator</h3><p>Multiple ingredients, moisture loss, serving size, batch totals, per-serving values, ingredient statement in descending weight order and a Big-9 allergen statement.</p></div>
       <div class="feature"><span class="num">D</span><h3>Sample ingredient database</h3><p>50 common foods with values per 100 g from USDA FoodData Central (public domain) — flour, butter, milk, eggs, sugar, oats, nuts, fruit, meat and more.</p></div>
-      <div class="feature"><span class="num">E</span><h3>No upload, no account</h3><p>Recipes are trade secrets. The page loads only its own files: no analytics, no advertising, no cookies, no fonts or scripts from third parties.</p></div>
+      <div class="feature"><span class="num">E</span><h3>No upload, no account</h3><p>Recipes are trade secrets. The page loads only its own files: no advertising, no fonts or scripts from third parties. Google Analytics 4 runs only after you accept cookies (Consent Mode v2 — denied by default).</p></div>
       <div class="feature"><span class="num">F</span><h3>JSON backup &amp; autosave</h3><p>Save the label and recipe as a JSON file and restore it on any device. Optional autosave keeps the draft in this browser only.</p></div>
     </div>
   </section>
 
   <section id="pro" class="section container">
-    <div class="pro-card">
-      <span class="planned-badge">Planned — not on sale yet</span>
+    <div class="pro-card" id="proBox">
+      <span class="pro-pill">Pro — $19 one-time · Lifetime license</span>
       <h2 style="margin:12px 0 6px">NutriLabelOrbit Pro — $19 one-time</h2>
-      <p class="muted" style="margin:0">The free tool is complete today: label generation, recipe calculator, all three layouts, PDF / SVG / PNG and JSON backup. Pro adds the conveniences a small food business reaches for next.</p>
+      <p class="muted" style="margin:0">The free tool stays free: all three FDA layouts, the 52-food ingredient database, the recipe calculator, 21 CFR 101.9 rounding + %DV, PDF / SVG / PNG downloads and 1 saved recipe. Pro is a one-time $19 lifetime license for small food businesses that label more than one product:</p>
       <ul class="pro-list">
-        <li>Unlimited saved recipes and label profiles</li>
-        <li>Bilingual labels — English / Spanish (dual-language panel)</li>
-        <li>Batch ZIP export for a whole product line</li>
-        <li>Brand templates — logo, colors, custom panel frame</li>
-        <li>Print sheets (Avery / label stock layout)</li>
-        <li>Priority feature requests</li>
+        <li><strong>Unlimited saved recipes</strong> — keep every recipe and label in a local library and load it in one click (free: 1 saved recipe)</li>
+        <li><strong>Batch label ZIP</strong> — download <code>nutrilabelorbit-labels.zip</code> with a PDF, SVG and JSON backup for every saved recipe</li>
+        <li><strong>Bilingual EN/ES labels</strong> — a Spanish "Datos de Nutrición" panel under the English panel in the preview, SVG, PNG and PDF (page 2)</li>
+        <li><strong>Brand logo + custom footer</strong> — your logo on the PDF label sheet and your own footer text on every export</li>
       </ul>
+      <div class="pro-buy">
+        <a class="btn-primary" id="proBuyBtn" href="https://2chil.gumroad.com/l/nutrilabelorbit-pro" target="_blank" rel="noopener">Buy NutriLabelOrbit Pro — $19</a>
+        <button type="button" class="btn-secondary" id="proActivateBtn">Already bought? Activate license</button>
+        <div class="pro-state" id="proState"><span class="pro-state-dot" aria-hidden="true"></span><span id="proStateText">Pro is not active on this browser yet.</span></div>
+      </div>
+      <p class="muted small" style="margin-top:12px">Checkout is handled by Gumroad. License keys are verified with Gumroad's license API — your recipes and nutrient values are never sent anywhere. The disclaimer and 100% local processing stay in every tier.</p>
+    </div>
+  </section>
+
+  <section id="guides" class="section container">
+    <h2>Nutrition label guides</h2>
+    <div class="guide-grid">
+      <a class="guide-card" href="fda-nutrition-facts-label-generator.html"><strong>FDA Nutrition Facts label generator</strong><span>Build a 2020-style panel with 21 CFR 101.9 rounding and %DV — free, in your browser.</span></a>
+      <a class="guide-card" href="recipe-nutrition-calculator.html"><strong>Recipe nutrition calculator</strong><span>Sum ingredient weights, moisture loss and serving size into per-serving nutrients.</span></a>
+      <a class="guide-card" href="free-nutrition-label-maker.html"><strong>Free nutrition label maker</strong><span>No sign-up, no watermark: PDF, SVG and PNG exports from a recipe.</span></a>
+      <a class="guide-card" href="tabular-linear-nutrition-label.html"><strong>Tabular &amp; linear labels</strong><span>Small-package displays (101.9(d)(11) and 101.9(j)(13)(ii)) for tiny labels.</span></a>
     </div>
   </section>
 
@@ -446,7 +521,7 @@
       </details>
       <details>
         <summary>Does NutriLabelOrbit upload my recipe?</summary>
-        <p>No. Everything runs in your browser tab. Recipe names, ingredient weights and nutrient values never leave your device: the page loads only its own files, has no analytics, no advertisements and no cookies. JSON backups and autosave stay in your browser.</p>
+        <p>No. Everything runs in your browser tab. Recipe names, ingredient weights and nutrient values never leave your device: the page loads only its own files. Google Analytics 4 (anonymous page-visit counts) runs only after you accept cookies — <code>analytics_storage</code> is denied by default (Consent Mode v2), and no recipe or nutrient value is ever sent. JSON backups and autosave stay in your browser.</p>
       </details>
       <details>
         <summary>Which rounding rules does it apply?</summary>
@@ -469,8 +544,8 @@
         <p>No. The PDF is a vector document built locally with pdf-lib, and the SVG and high-resolution PNG are clean vector/raster exports. The required disclaimer is printed beneath the label artwork and in the PDF footer.</p>
       </details>
       <details>
-        <summary>What will NutriLabelOrbit Pro include?</summary>
-        <p>Pro is planned as a one-time $19 lifetime license: unlimited saved recipes, bilingual EN/ES labels, batch ZIP export, custom brand templates and print sheets. It is not on sale yet; the free tool stays free.</p>
+        <summary>What is NutriLabelOrbit Pro and how much does it cost?</summary>
+        <p>NutriLabelOrbit Pro is an optional one-time $19 lifetime license: unlimited saved recipes in a local library (free: 1 saved recipe), batch label ZIP (<code>nutrilabelorbit-labels.zip</code> with a PDF, SVG and JSON backup per saved recipe), a bilingual English/Spanish panel (Datos de Nutrición), and a brand logo + custom footer on exports. The free tool stays free. Buy on Gumroad at <a href="https://2chil.gumroad.com/l/nutrilabelorbit-pro" target="_blank" rel="noopener">2chil.gumroad.com/l/nutrilabelorbit-pro</a>, open the Pro section and click “Already bought? Activate license”.</p>
       </details>
     </div>
     <p style="margin-top:14px"><a href="faq.html">Read the full FAQ →</a> · <a href="about.html">About NutriLabelOrbit</a> · <a href="privacy.html">Privacy</a></p>
@@ -484,6 +559,7 @@
     </div>
     <div class="footer-links">
       <a href="#tool">Open the tool</a>
+      <a href="#guides">Guides</a>
       <a href="faq.html">FAQ</a>
       <a href="about.html">About</a>
       <a href="privacy.html">Privacy</a>
@@ -514,9 +590,46 @@
 </footer>
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- ===== PRO ACTIVATION MODAL ===== -->
+<div class="modal-backdrop" id="proModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <button type="button" class="modal-close" id="btnProClose" aria-label="Close">×</button>
+    <span class="pro-pill">Pro</span>
+    <h2 id="proModalTitle">Unlock NutriLabelOrbit Pro — $19 lifetime</h2>
+    <p class="modal-lead">One-time payment. One license key works on every browser and device you use.</p>
+    <ul class="modal-features">
+      <li>Unlimited saved recipes in a local library</li>
+      <li>Batch label ZIP — PDF + SVG + JSON per saved recipe</li>
+      <li>Bilingual EN/ES label panel (Datos de Nutrición)</li>
+      <li>Brand logo on the PDF sheet + custom footer text</li>
+    </ul>
+    <div class="modal-buy-row">
+      <a class="btn-primary" id="proModalBuy" href="https://2chil.gumroad.com/l/nutrilabelorbit-pro" target="_blank" rel="noopener">Buy on Gumroad — $19</a>
+      <span class="modal-buy-note">Opens Gumroad checkout in a new tab. Your key appears on the receipt and by email.</span>
+    </div>
+    <div class="modal-divider"><span>Already bought? Activate your license</span></div>
+    <div class="modal-activate" id="modalActivate">
+      <label class="field">
+        <span>License key</span>
+        <input type="text" id="licenseKeyInput" placeholder="Paste your Gumroad license key" autocomplete="off" spellcheck="false" />
+      </label>
+      <button type="button" class="btn-primary" id="btnActivate">Activate license</button>
+    </div>
+    <p class="license-status" id="licenseStatus" role="status" aria-live="polite"></p>
+    <div class="modal-active" id="modalActive" hidden>
+      <p><strong>Pro is active on this browser.</strong></p>
+      <p class="modal-active-key" id="modalActiveKey"></p>
+      <button type="button" class="btn-secondary" id="btnDeactivate">Deactivate this browser</button>
+    </div>
+  </div>
+</div>
+
 <script src="assets/vendor/pdf-lib.min.js"></script>
 <script src="assets/fda.js"></script>
 <script src="assets/foods.js"></script>
+<script src="assets/pro.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/consent.js" defer></script>
 </body>
 </html>

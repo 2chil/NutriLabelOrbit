@@ -43,6 +43,8 @@ SHOTS.mkdir(parents=True, exist_ok=True)
 OUT.mkdir(parents=True, exist_ok=True)
 
 CANONICAL = "https://nutrilabelorbit.runlocaltools.com/"
+GA_ID = "G-BL2QETL5KJ"
+GA_HOSTS = {"www.googletagmanager.com", "www.google-analytics.com", "region1.google-analytics.com", "analytics.google.com"}
 DISCLAIMER = ("Not regulatory/FDA compliance certification or laboratory analysis. Rounded values follow "
               "reference 21 CFR 101.9 rules as a helper only—verify final labels with a qualified food "
               "regulatory professional or lab.")
@@ -94,9 +96,34 @@ def png_size(data):
     return w, h
 
 
-PAGES = ["index.html", "about.html", "faq.html", "privacy.html", "404.html"]
+PAGES = ["index.html", "about.html", "faq.html", "privacy.html", "404.html",
+         "fda-nutrition-facts-label-generator.html", "recipe-nutrition-calculator.html",
+         "free-nutrition-label-maker.html", "tabular-linear-nutrition-label.html"]
+PSEO = ["fda-nutrition-facts-label-generator.html", "recipe-nutrition-calculator.html",
+        "free-nutrition-label-maker.html", "tabular-linear-nutrition-label.html"]
 ASSETS = ["assets/style.css", "assets/app.js", "assets/fda.js", "assets/foods.js",
-          "assets/vendor/pdf-lib.min.js", "assets/og-image.png", "assets/favicon.svg"]
+          "assets/vendor/pdf-lib.min.js", "assets/og-image.png", "assets/favicon.svg",
+          "assets/consent.js", "assets/pro.js"]
+
+
+async def stub_ga(context, ga_reqs=None):
+    """Serve the GA tag and collect endpoints locally so the audit is deterministic and offline."""
+    async def handler(route):
+        if ga_reqs is not None:
+            ga_reqs.append(route.request.url)
+        if "googletagmanager.com" in route.request.url:
+            await route.fulfill(status=200, content_type="application/javascript", body="/* GA stub for offline tests: dataLayer is inspected directly */")
+        else:
+            await route.fulfill(status=204, content_type="text/plain", body="")
+    await context.route("https://www.googletagmanager.com/**", handler)
+    await context.route("https://*.google-analytics.com/**", handler)
+    await context.route("https://*.analytics.google.com/**", handler)
+
+
+async def choose_consent(page, value):
+    await page.wait_for_selector("#cookie-banner.is-open", timeout=8000)
+    await page.click(f'#cookie-banner [data-consent-choice="{value}"]')
+    await page.wait_for_timeout(300)
 
 
 def static_checks(base):
@@ -145,7 +172,10 @@ def static_checks(base):
     root = ET.fromstring(smb)
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text for e in root.findall(".//s:loc", ns)]
-    check("sitemap 4 URLs", locs == [CANONICAL, CANONICAL + "faq.html", CANONICAL + "about.html", CANONICAL + "privacy.html"], locs)
+    expected_locs = [CANONICAL, CANONICAL + "fda-nutrition-facts-label-generator.html", CANONICAL + "recipe-nutrition-calculator.html",
+                     CANONICAL + "free-nutrition-label-maker.html", CANONICAL + "tabular-linear-nutrition-label.html",
+                     CANONICAL + "faq.html", CANONICAL + "about.html", CANONICAL + "privacy.html"]
+    check("sitemap 8 URLs", locs == expected_locs, locs)
     st, rb = http_get(base + "/robots.txt")
     check("robots sitemap line", ("Sitemap: " + CANONICAL + "sitemap.xml").encode() in rb)
 
@@ -167,9 +197,52 @@ def static_checks(base):
 
     srcs = re.findall(r'<(?:script|link|img)[^>]+(?:src|href)="([^"]+)"', idx)
     ext = [s for s in srcs if s.startswith("http") and "nutrilabelorbit.runlocaltools.com/" not in s]
-    check("no third-party script/style/img on index", len(ext) == 0, ext)
+    check("only external script on index is the GA4 tag", ext == ["https://www.googletagmanager.com/gtag/js?id=" + GA_ID], ext)
 
-    check("Pro planned $19 not on sale", "Planned — not on sale yet" in idx and "$19" in idx and "not on sale yet" in idx)
+    check("index: Pro live (Gumroad $19 + license modal)",
+          "https://2chil.gumroad.com/l/nutrilabelorbit-pro" in idx and "$19" in idx and 'id="proModal"' in idx
+          and 'id="proActivateBtn"' in idx and "Already bought? Activate license" in idx and "Planned — not on sale yet" not in idx)
+    for i in ["lib-name", "lib-save", "lib-zip", "lib-list", "lib-count", "pro-bilingual", "brand-footer",
+              "brand-logo", "brand-logo-clear", "brand-logo-preview", "proModal", "proBuyBtn", "proActivateBtn",
+              "proState", "proStateText", "licenseKeyInput", "btnActivate", "btnDeactivate", "proModalBuy", "btnProClose"]:
+        check("index has #" + i, ('id="' + i + '"') in idx)
+
+    # --- GA4 + Consent Mode v2 + consent banner on every HTML page ---
+    for p in PAGES:
+        h = htmls[p]
+        ok = (GA_ID in h and "gtag('consent', 'default'" in h and "analytics_storage: 'denied'" in h
+              and "nutrilabelorbit_consent" in h and ('src="https://www.googletagmanager.com/gtag/js?id=' + GA_ID + '"') in h
+              and 'src="assets/consent.js"' in h and 'href="https://runlocaltools.com/"' in h)
+        check(p + ": GA4 + Consent Mode v2 denied default + consent.js", ok)
+    priv = htmls["privacy.html"]
+    check("privacy #cookies explains GA4 + Consent Mode v2 + consent storage",
+          'id="cookies"' in priv and "Consent Mode v2" in priv and GA_ID in priv and "nutrilabelorbit_consent" in priv)
+    consent_js = http_get(base + "/assets/consent.js")[1].decode("utf-8", "ignore")
+    check("consent.js: nutrilabelorbit_consent, data-consent-choice, Cookie settings, data-cookie-settings",
+          all(k in consent_js for k in ["nutrilabelorbit_consent", "data-consent-choice", "Cookie settings", "data-cookie-settings"]))
+
+    # --- pSEO long-tail pages ---
+    for p in PSEO:
+        h = htmls[p]
+        check("pSEO canonical " + p, ('<link rel="canonical" href="' + CANONICAL + p + '"') in h)
+        check("pSEO og:url " + p, ('<meta property="og:url" content="' + CANONICAL + p + '"') in h)
+        check("pSEO twitter card " + p, 'name="twitter:card" content="summary_large_image"' in h)
+        blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)
+        try:
+            ld = json.loads(blocks[0])
+            graph = ld.get("@graph", [])
+            by_type = {g.get("@type"): g for g in graph}
+            ok = "WebPage" in by_type and "BreadcrumbList" in by_type and "FAQPage" in by_type and "SoftwareApplication" in by_type
+            ok = ok and len(by_type["FAQPage"]["mainEntity"]) >= 5
+            ok = ok and by_type["BreadcrumbList"]["itemListElement"][-1]["item"] == CANONICAL + p
+            check("pSEO JSON-LD FAQPage+BreadcrumbList+WebPage+SoftwareApplication " + p, ok, list(by_type.keys()))
+        except Exception as e:
+            check("pSEO JSON-LD parse " + p, False, str(e))
+        check("pSEO main tool CTA " + p, 'href="index.html#tool"' in h)
+        t = re.search(r"<title>(.*?)</title>", h, re.S).group(1)
+        d = re.search(r'<meta name="description" content="(.*?)"', h, re.S).group(1)
+        check("pSEO title <= 75: " + p, len(t) <= 75, len(t))
+        check("pSEO description <= 165: " + p, len(d) <= 165, len(d))
     check("hero disclaimer exact", DISCLAIMER in norm(idx))
     for i in ["label-preview", "basis-body", "ing-rows", "recipe-summary-body", "ingredient-text", "contains-text",
               "dl-pdf", "dl-svg", "dl-png", "print-label", "save-json", "json-file", "autosave"]:
@@ -281,7 +354,23 @@ async def main():
             await route.continue_()
 
         await ctx.route("**/*", on_route)
+        ga_reqs = []
+        await stub_ga(ctx, ga_reqs)
         await page.goto(base + "/index.html", wait_until="networkidle")
+
+        # ---------- GA4 + Consent Mode v2 + banner ----------
+        dl0 = await page.evaluate("window.dataLayer.map(a => [a[0], a[1], a[2] || {}])")
+        check("dataLayer[0] is consent default", bool(dl0) and dl0[0][0] == "consent" and dl0[0][1] == "default", str(dl0[:1])[:120])
+        check("consent default denies ad + analytics signals (Consent Mode v2)",
+              dl0 and all(dl0[0][2].get(k) == "denied" for k in ("ad_storage", "ad_user_data", "ad_personalization", "analytics_storage")),
+              str(dl0[0][2]) if dl0 else "")
+        check("gtag config uses " + GA_ID, any(r[0] == "config" and r[1] == GA_ID for r in dl0), str([r for r in dl0 if r[0] == "config"])[:120])
+        check("cookie consent banner shown on first visit", await page.is_visible("#cookie-banner") is True)
+        await page.screenshot(path=str(SHOTS / "e2e-consent-banner.png"))
+        await choose_consent(page, "denied")
+        check("cookie banner Decline stores nutrilabelorbit_consent=denied", await page.evaluate("localStorage.getItem('nutrilabelorbit_consent')") == "denied")
+        check("cookie banner hidden after Decline", await page.evaluate("document.getElementById('cookie-banner').hidden") is True)
+        check("footer Cookie settings button injected", await page.evaluate("!!document.querySelector('.site-footer [data-cookie-settings]')") is True)
 
         # ---------- initial state ----------
         check("no console/page errors on load", len(errs) == 0, errs[:3])
@@ -406,6 +495,8 @@ async def main():
                      "Potassium 60mg 0%", "Page 1 of 1", "NutriLabelOrbit"]:
             check("vertical PDF text: " + frag, frag in t0)
         check("vertical PDF: disclaimer (squashed)", squash(DISCLAIMER) in squash(t0))
+        ev1 = await page.evaluate("window.dataLayer.filter(a => a[0] === 'event').map(a => ({name: a[1], params: a[2] || {}}))")
+        check("GA4 pdf_export event fired on download", any(e["name"] == "pdf_export" for e in ev1), str(ev1)[:200])
         doc.close()
 
         # ---------- PDF (tabular) ----------
@@ -629,18 +720,27 @@ async def main():
             if r["post"]:
                 bad_reqs.append("body " + u)
         check("network: only 127.0.0.1 GET, no bodies", len(bad_reqs) == 0, bad_reqs[:5])
+        check("GA4 tag requested from googletagmanager (stubbed)",
+              any(u == ("https://www.googletagmanager.com/gtag/js?id=" + GA_ID) for u in ga_reqs), str(sorted(set(ga_reqs))[:4]))
+        check("no ad hosts requested", not any(("doubleclick" in u or "googleads" in u) for u in ga_reqs), str(ga_reqs[:4]))
         cookies = await ctx.cookies()
         check("no cookies set", len(cookies) == 0, cookies)
+        dl_after = await page.evaluate("window.dataLayer.map(a => [a[0], a[1]])")
+        check("GA4 dataLayer re-initialized after reload with consent default",
+              bool(dl_after) and dl_after[0][0] == "consent" and dl_after[0][1] == "default", str(dl_after[:2]))
         check("zero console/page errors across flow", len(errs) == 0, errs[:5])
         await ctx.close()
 
         # ---------- mobile 390x844 ----------
         mctx = await browser.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True)
+        await stub_ga(mctx)
         mp = await mctx.new_page()
         merrs = []
         mp.on("console", lambda m: merrs.append(m.text) if m.type == "error" else None)
         mp.on("pageerror", lambda e: merrs.append(str(e)))
         await mp.goto(base + "/index.html", wait_until="networkidle")
+        check("mobile: cookie banner visible on first visit", await mp.is_visible("#cookie-banner") is True)
+        await choose_consent(mp, "denied")
         await mp.click("#btn-sample-label")
         await mp.wait_for_timeout(300)
         over1 = await mp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")

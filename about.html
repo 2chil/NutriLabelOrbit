@@ -3,6 +3,27 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('nutrilabelorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-BL2QETL5KJ');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BL2QETL5KJ"></script>
+
 <title>About NutriLabelOrbit — local FDA nutrition labeling</title>
 <meta name="description" content="About NutriLabelOrbit: a free browser-local FDA Nutrition Facts label generator and recipe nutrition calculator using reference 21 CFR 101.9 rounding." />
 <link rel="canonical" href="https://nutrilabelorbit.runlocaltools.com/about.html" />
@@ -50,11 +71,11 @@
     <div class="disclaimer-inline"><strong>Not regulatory/FDA compliance certification or laboratory analysis.</strong> Rounded values follow reference 21 CFR 101.9 rules as a helper only—verify final labels with a qualified food regulatory professional or lab.</div>
 
     <div class="prose-card" style="margin:14px 0 22px">
-      <strong>What it is:</strong> NutriLabelOrbit is a free, browser-local FDA Nutrition Facts label generator and recipe nutrition calculator for small food makers, cottage bakeries and recipe developers. It turns a recipe (ingredient weights + values per 100 g) into a 2020-style Nutrition Facts panel in Vertical, Tabular or Linear layout, applies reference 21 CFR 101.9 rounding and % Daily Values with the basis shown for every nutrient, builds an ingredient statement in descending weight order and a Big-9 allergen "Contains" statement, and exports vector PDF, SVG and high-resolution PNG. Everything runs in your browser: nothing is uploaded, no account is needed, and no analytics or cookies are used.
+      <strong>What it is:</strong> NutriLabelOrbit is a free, browser-local FDA Nutrition Facts label generator and recipe nutrition calculator for small food makers, cottage bakeries and recipe developers. It turns a recipe (ingredient weights + values per 100 g) into a 2020-style Nutrition Facts panel in Vertical, Tabular or Linear layout, applies reference 21 CFR 101.9 rounding and % Daily Values with the basis shown for every nutrient, builds an ingredient statement in descending weight order and a Big-9 allergen "Contains" statement, and exports vector PDF, SVG and high-resolution PNG. Everything runs in your browser: nothing is uploaded, no account is needed, and Google Analytics 4 runs only if you accept cookies (denied by default).
     </div>
 
     <h2>Why it exists</h2>
-    <p>A small food business has to label its product correctly: the serving size and servings per container, each nutrient rounded the way 21 CFR 101.9(c) says, the % Daily Value on a 2,000 calorie basis, the ingredients listed from largest to smallest by weight (101.4), and the 9 major allergens called out. Label services charge per SKU or per month, and many expect the recipe — a trade secret — to be uploaded to a cloud account. NutriLabelOrbit takes the other approach: a calculator and formatter that runs on the device, shows its work, and charges nothing for the core tool (a $19 one-time Pro tier is planned for extra conveniences).</p>
+    <p>A small food business has to label its product correctly: the serving size and servings per container, each nutrient rounded the way 21 CFR 101.9(c) says, the % Daily Value on a 2,000 calorie basis, the ingredients listed from largest to smallest by weight (101.4), and the 9 major allergens called out. Label services charge per SKU or per month, and many expect the recipe — a trade secret — to be uploaded to a cloud account. NutriLabelOrbit takes the other approach: a calculator and formatter that runs on the device, shows its work, and charges nothing for the core tool (an optional one-time $19 Pro license adds a local recipe library, batch label ZIP, bilingual EN/ES panels, a brand logo and a footer).</p>
 
     <h2>What the label generator does</h2>
     <ul>
@@ -85,13 +106,13 @@
     <p>The rounding increments, Daily Values and footnote text follow the text of 21 CFR 101.9 as published on eCFR / GovInfo (Title 21, volume 2, revised 2025-04-01), read on 2026-12-23: 101.9(c)(1)–(9) for rounding and Daily Values, 101.9(d)(7) and (d)(9) for %DV and the footnote, 101.9(d)(11) and (j)(13) for the tabular and linear displays. Built-in ingredient values are typical USDA FoodData Central (public domain) values per 100 g of edible portion, rounded; the USDA does not endorse this tool. Additions such as nearest-1-mcg vitamin D, nearest-10-mg calcium, nearest-0.1-mg iron and nearest-1-mg potassium are helper levels, stated as such in the interface.</p>
 
     <h2>Privacy by design</h2>
-    <p>The page loads only its own files: HTML, the stylesheet, the JavaScript, the bundled pdf-lib library and the built-in sample ingredient data. No analytics, no advertising, no fonts or scripts from third parties. See the <a href="privacy.html">privacy policy</a> for details.</p>
+    <p>The page loads only its own files: HTML, the stylesheet, the JavaScript, the bundled pdf-lib library and the built-in sample ingredient data. No advertising and no fonts from third parties. Google Analytics 4 runs only after you accept cookies (Consent Mode v2, denied by default), and a Pro license key is checked with Gumroad's license API only when you activate it. See the <a href="privacy.html">privacy policy</a> for details.</p>
 
     <h2>Part of RunLocalTools</h2>
     <p>NutriLabelOrbit is one of a family of free browser-local tools published at <a href="https://runlocaltools.com/">runlocaltools.com</a> — including SnipBG, TextOrbit, SignLane, Save Image As, GridToSheet, WaveOrbit, UpscaleNest and InvoOrbit, plus the round-4 tools PayAppOrbit, SDSOrbit, SuperbillOrbit and LeaseOrbit.</p>
 
-    <h2>Planned Pro tier</h2>
-    <p>Pro is planned as a one-time $19 lifetime license: unlimited saved recipes, bilingual EN/ES labels, batch ZIP export, custom brand templates and print sheets (Avery / label stock). It is not on sale yet. The free tool remains free.</p>
+    <h2>NutriLabelOrbit Pro — $19 one-time</h2>
+    <p>NutriLabelOrbit Pro is an optional one-time $19 lifetime license sold on Gumroad at <a href="https://2chil.gumroad.com/l/nutrilabelorbit-pro" target="_blank" rel="noopener">2chil.gumroad.com/l/nutrilabelorbit-pro</a>: unlimited saved recipes in a local library (free: 1 saved recipe), batch label ZIP (<code>nutrilabelorbit-labels.zip</code> — a PDF, SVG and JSON backup per saved recipe), bilingual English/Spanish labels (a "Datos de Nutrición" panel), and a brand logo + custom footer on exports. Open the Pro section, click “Already bought? Activate license”, paste your key and press “Activate license”. The free tool remains free.</p>
 
     <h2>Contact</h2>
     <p>Questions or correction reports about a rounding rule, a Daily Value or a sample ingredient value are welcome through the <a href="faq.html">FAQ page</a> and the RunLocalTools contact link. If you spot a figure that differs from the current regulation, say which section — regulatory corrections get priority.</p>
@@ -130,5 +151,6 @@
     <a href="https://leaseorbit.runlocaltools.com/">LeaseOrbit</a>
   </div>
 </footer>
+<script src="assets/consent.js" defer></script>
 </body>
 </html>

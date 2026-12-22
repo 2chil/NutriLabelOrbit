@@ -9,6 +9,27 @@
 
   var APP_NAME = "NutriLabelOrbit";
   var STORAGE_KEY = "nutrilabelorbit_draft_v1";
+  var BRAND_KEY = "nutrilabelorbit_brand_v1";
+  var LIB_KEY = "nutrilabelorbit_recipes_v1";
+  var GA_ID = "G-BL2QETL5KJ";
+  var FREE_SAVED_LIMIT = 1;
+
+  // ---------- GA4 event helper (Consent Mode v2 default is set in every page's <head>) ----------
+  function track(name, params) {
+    try {
+      if (typeof window.gtag === "function") window.gtag("event", name, params || {});
+    } catch (e) { /* analytics must never break the tool */ }
+  }
+  window.__nutriTrack = track;
+
+  // ---------- Pro license state (assets/pro.js sets window.NutriLabelPro) ----------
+  function proApi() { return window.NutriLabelPro || null; }
+  function isPro() { var p = proApi(); return !!(p && p.isActive && p.isActive()); }
+  function proGate(feature) {
+    track("pro_gate_click", { feature: feature });
+    var p = proApi();
+    if (p && p.openModal) p.openModal();
+  }
   var DISCLAIMER = "Not regulatory/FDA compliance certification or laboratory analysis. Rounded values follow reference 21 CFR 101.9 rules as a helper only—verify final labels with a qualified food regulatory professional or lab.";
   var FOOTNOTE = "*The % Daily Value tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.";
   var CAL_PER_GRAM = "Calories per gram: Fat 9 • Carbohydrate 4 • Protein 4";
@@ -20,6 +41,34 @@
     sugars: "Total sugars (g)", added: "Added sugars (g)", protein: "Protein (g)",
     vitd: "Vitamin D (mcg)", calcium: "Calcium (mg)", iron: "Iron (mg)", potassium: "Potassium (mg)"
   };
+
+  // ---------- Spanish panel text (Pro: bilingual EN/ES labels) ----------
+  var ES = {
+    title: "Datos de Nutrición",
+    perContainer: function (n) { return String(n) + (String(n) === "1" ? " porción por envase" : " porciones por envase"); },
+    servingSize: "Tamaño de la porción",
+    amountPerServing: "Cantidad por porción",
+    calories: "Calorías",
+    dailyValue: "% Valor Diario*",
+    footnote: "*El % Valor Diario (VD) indica cuánto contribuye un nutriente en una porción de alimento a una dieta diaria. Se usa 2,000 calorías al día para orientación nutricional general.",
+    calPerGram: "Calorías por gramo: Grasa 9 • Carbohidrato 4 • Proteína 4",
+    disclaimer: "Aviso (español): los valores redondeados son una ayuda de referencia según 21 CFR 101.9 y no constituyen certificación de cumplimiento de la FDA ni análisis de laboratorio.",
+    row: function (key, rounded) {
+      var v = F.fmt(rounded);
+      if (key === "kcal") return "Calorías";
+      if (key === "added") return "Incluye " + v + "g Azúcares añadidos";
+      var names = {
+        fat: "Grasa total", sat: "Grasa saturada", trans: "Grasa trans", chol: "Colesterol",
+        sodium: "Sodio", carb: "Carbohidrato total", fiber: "Fibra dietética", sugars: "Azúcares totales",
+        protein: "Proteína", vitd: "Vitamina D", calcium: "Calcio", iron: "Hierro", potassium: "Potasio"
+      };
+      var unit = (key === "chol" || key === "sodium" || key === "calcium" || key === "iron" || key === "potassium") ? "mg" : (key === "vitd" ? "mcg" : "g");
+      return names[key] + " " + v + unit;
+    }
+  };
+  function rowTextFor(lang, key, rounded) {
+    return lang === "es" ? ES.row(key, rounded) : F.rowText(key, rounded);
+  }
 
   // ---------- DOM helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -90,30 +139,49 @@
     var n = Number(v);
     return isFinite(n) && n > 0 ? n : 0;
   }
-  function servingText() {
-    var household = val("lbl-serving-household");
-    var metric = val("lbl-serving-size");
-    var unit = val("lbl-serving-unit") || "g";
+  function servingTextFrom(household, metric, unit) {
+    household = household || "";
+    metric = metric == null ? "" : String(metric);
+    unit = unit || "g";
     var q = metric !== "" ? metric + unit : "";
     if (household && q) return household + " (" + q + ")";
     return household || q || "1 serving";
   }
-  function servingsText() {
-    var n = val("lbl-servings") || "1";
+  function servingText() {
+    return servingTextFrom(val("lbl-serving-household"), val("lbl-serving-size"), val("lbl-serving-unit"));
+  }
+  function servingsTextFrom(n) {
+    n = String(n == null || n === "" ? "1" : n);
     return n + (String(n) === "1" ? " serving per container" : " servings per container");
   }
-  function buildModel() {
-    var raw = readLabelRaw();
-    var comp = F.compute(raw);
+  function servingsText() {
+    return servingsTextFrom(val("lbl-servings") || "1");
+  }
+  function brandSettings() {
+    if (!isPro()) return { bilingual: false, footer: "", logo: "" };
+    return { bilingual: !!brand.bilingual, footer: (brand.footer || "").trim(), logo: brand.logo || "" };
+  }
+  function modelFromState(state) {
+    var l = (state && state.label) || {};
+    var raw = {};
+    var ln = l.nutrients || {};
+    KEYS.forEach(function (k) { var n = Number(ln[k]); raw[k] = isFinite(n) && n > 0 ? n : 0; });
+    var b = brandSettings();
     return {
-      product: val("label-product") || "Nutrition Facts label",
-      layout: currentLayout(),
-      servings: servingsText(),
-      serving: servingText(),
-      servingsCount: val("lbl-servings") || "1",
-      comp: comp,
-      raw: raw
+      product: l.product || "Nutrition Facts label",
+      layout: l.layout || "vertical",
+      servings: servingsTextFrom(l.servings || "1"),
+      serving: servingTextFrom(l.household || "", l.metric || "", l.unit || "g"),
+      servingsCount: l.servings || "1",
+      comp: F.compute(raw),
+      raw: raw,
+      bilingual: b.bilingual,
+      brandFooter: b.footer,
+      brandLogo: b.logo
     };
+  }
+  function buildModel() {
+    return modelFromState(captureState());
   }
 
   // ---------- Label layout plans (SVG top-down coordinates, 1 unit = 1 pt) ----------
@@ -139,18 +207,19 @@
     return wrapApprox(DISCLAIMER, size, width);
   }
 
-  function planVertical(model) {
+  function planVertical(model, lang) {
+    var es = lang === "es";
     var W = 240, L = 8, R = 232;
     var N = model.comp.nutrients;
     var prims = [];
     var y = 0;
 
-    prims.push(t(L, 27, "Nutrition Facts", 25, { bold: true }));
+    prims.push(t(L, 27, es ? ES.title : "Nutrition Facts", 25, { bold: true }));
     prims.push(line(0, 33, W, 33, 0.8));
-    prims.push(t(L, 49, model.servings, 10.5, { bold: true }));
+    prims.push(t(L, 49, es ? ES.perContainer(model.servingsCount) : model.servings, 10.5, { bold: true }));
 
     // Serving size line — shrink the value if the household measure is long.
-    var ss = "Serving size";
+    var ss = es ? ES.servingSize : "Serving size";
     var valueAvail = (R - 4) - (L + ss.length * 0.55 * 12.5);
     var vSize = Math.min(12.5, valueAvail / (Math.max(1, model.serving.length) * 0.5));
     if (vSize < 7) vSize = 7;
@@ -160,8 +229,8 @@
     ], 12.5));
 
     prims.push(rect(0, 74, W, 10));
-    prims.push(t(L, 96, "Amount per serving", 9.5, { bold: true }));
-    prims.push(t(L, 119, "Calories", 18, { bold: true }));
+    prims.push(t(L, 96, es ? ES.amountPerServing : "Amount per serving", 9.5, { bold: true }));
+    prims.push(t(L, 119, es ? ES.calories : "Calories", 18, { bold: true }));
     prims.push(t(R, 120, F.fmt(N.kcal.rounded), 26, { bold: true, anchor: "end" }));
 
     y = 127;
@@ -172,7 +241,7 @@
     var indent = { fat: 0, sat: 14, trans: 14, chol: 0, sodium: 0, carb: 0, fiber: 14, sugars: 14, added: 28, protein: 0 };
     for (var i = 0; i < order.length; i++) {
       var k = order[i], n = N[k], ind = indent[k];
-      prims.push(t(L + ind, y + 14.2, n.rowText, ind === 0 ? 11 : 10, { bold: ind === 0 }));
+      prims.push(t(L + ind, y + 14.2, rowTextFor(lang, k, n.rounded), ind === 0 ? 11 : 10, { bold: ind === 0 }));
       if (n.showPct && n.pct !== null) prims.push(t(R, y + 14.2, F.fmt(n.pct) + "%", 11, { bold: true, anchor: "end" }));
       y += 20;
       prims.push(line(0, y, W, y, 0.5));
@@ -181,51 +250,53 @@
     prims.push(rect(0, y, W, 5));
     y += 5;
 
-    function vtext(n) { return n.rowText + " " + F.fmt(n.pct) + "%"; }
-    prims.push(t(L, y + 14, vtext(N.vitd), 8.6));
-    prims.push(t(120, y + 14, vtext(N.calcium), 8.6));
+    function vtext(k, n) { return rowTextFor(lang, k, n.rounded) + " " + F.fmt(n.pct) + "%"; }
+    prims.push(t(L, y + 14, vtext("vitd", N.vitd), 8.6));
+    prims.push(t(120, y + 14, vtext("calcium", N.calcium), 8.6));
     y += 19;
     prims.push(line(0, y, W, y, 0.5));
-    prims.push(t(L, y + 14, vtext(N.iron), 8.6));
-    prims.push(t(120, y + 14, vtext(N.potassium), 8.6));
+    prims.push(t(L, y + 14, vtext("iron", N.iron), 8.6));
+    prims.push(t(120, y + 14, vtext("potassium", N.potassium), 8.6));
     y += 19;
     prims.push(line(0, y, W, y, 1));
 
     // Footnote
-    var fnLines = wrapApprox(FOOTNOTE, 7.8, W - L * 2);
+    var fnLines = wrapApprox(es ? ES.footnote : FOOTNOTE, 7.8, W - L * 2);
     y += 2;
     for (var a = 0; a < fnLines.length; a++) { y += 9.2; prims.push(t(L, y, fnLines[a], 7.8)); }
     y += 2;
-    prims.push(t(L, y + 6, CAL_PER_GRAM, 7.4));
+    prims.push(t(L, y + 6, es ? ES.calPerGram : CAL_PER_GRAM, 7.4));
     y += 10;
     var labelH = y;
 
     // Disclaimer below the label frame
-    var dLines = labelDisclaimerLines(W - L * 2, 6.4);
+    var dLines = es ? wrapApprox(ES.disclaimer, 6.4, W - L * 2) : labelDisclaimerLines(W - L * 2, 6.4);
     var dy = labelH + 12;
     for (var b = 0; b < dLines.length; b++) {
       prims.push(t(L, dy, dLines[b], 6.4, { color: "#555555" }));
       dy += 7.8;
     }
+    if (model.brandFooter) { prims.push(t(L, dy, model.brandFooter, 6.6, { bold: true, color: "#1a3a2c" })); dy += 8.4; }
     var H = Math.ceil(dy + 2);
 
     prims.unshift(frame(W, labelH));
     return { w: W, h: H, prims: prims, labelH: labelH };
   }
 
-  function planTabular(model) {
+  function planTabular(model, lang) {
+    var es = lang === "es";
     var W = 460, L = 10, R = 450;
     var N = model.comp.nutrients;
     var prims = [];
     var y = 0;
 
-    prims.push(t(L, 27, "Nutrition Facts", 23, { bold: true }));
+    prims.push(t(L, 27, es ? ES.title : "Nutrition Facts", 23, { bold: true }));
     prims.push(line(0, 33, W, 33, 0.8));
-    prims.push(t(L, 49, model.servings, 10.5, { bold: true }));
-    prims.push(tParts(L, 66, [{ text: "Serving size", bold: true, size: 12 }, { text: " " + model.serving, bold: false, size: 12 }], 12));
+    prims.push(t(L, 49, es ? ES.perContainer(model.servingsCount) : model.servings, 10.5, { bold: true }));
+    prims.push(tParts(L, 66, [{ text: es ? ES.servingSize : "Serving size", bold: true, size: 12 }, { text: " " + model.serving, bold: false, size: 12 }], 12));
     prims.push(rect(0, 73, W, 6));
-    prims.push(t(L, 92, "Amount per serving", 9, { bold: true }));
-    prims.push(t(R, 92, "% Daily Value*", 9, { bold: true, anchor: "end" }));
+    prims.push(t(L, 92, es ? ES.amountPerServing : "Amount per serving", 9, { bold: true }));
+    prims.push(t(R, 92, es ? ES.dailyValue : "% Daily Value*", 9, { bold: true, anchor: "end" }));
     prims.push(line(0, 97, W, 97, 0.6));
     y = 97;
 
@@ -234,7 +305,7 @@
     for (var i = 0; i < order.length; i++) {
       var k = order[i], n = N[k], ind = indent[k];
       var bold = ind === 0 && k !== "kcal";
-      var txt = k === "kcal" ? ("Calories " + F.fmt(n.rounded)) : n.rowText;
+      var txt = k === "kcal" ? ((es ? ES.calories : "Calories") + " " + F.fmt(n.rounded)) : rowTextFor(lang, k, n.rounded);
       prims.push(t(L + ind, y + 12.5, txt, ind === 0 ? 10.5 : 10, { bold: k === "kcal" ? true : bold }));
       if (n.showPct && n.pct !== null) prims.push(t(R, y + 12.5, F.fmt(n.pct) + "%", 10.5, { bold: true, anchor: "end" }));
       y += 17.5;
@@ -242,85 +313,94 @@
       if (k === "protein") { y += 2; prims.push(rect(0, y, W, 4)); y += 4; }
     }
 
-    var fnLines = wrapApprox(FOOTNOTE + " " + CAL_PER_GRAM, 7.8, W - L * 2);
+    var fnLines = wrapApprox(es ? (ES.footnote + " " + ES.calPerGram) : (FOOTNOTE + " " + CAL_PER_GRAM), 7.8, W - L * 2);
     y += 2;
     for (var a = 0; a < fnLines.length; a++) { y += 9.2; prims.push(t(L, y, fnLines[a], 7.8)); }
     y += 6;
     var labelH = y;
 
-    var dLines = labelDisclaimerLines(W - L * 2, 6.6);
+    var dLines = es ? wrapApprox(ES.disclaimer, 6.6, W - L * 2) : labelDisclaimerLines(W - L * 2, 6.6);
     var dy = labelH + 12;
     for (var b = 0; b < dLines.length; b++) {
       prims.push(t(L, dy, dLines[b], 6.6, { color: "#555555" }));
       dy += 8;
     }
+    if (model.brandFooter) { prims.push(t(L, dy, model.brandFooter, 6.6, { bold: true, color: "#1a3a2c" })); dy += 8.4; }
     var H = Math.ceil(dy + 2);
 
     prims.unshift(frame(W, labelH));
     return { w: W, h: H, prims: prims, labelH: labelH };
   }
 
-  function linearBodyText(model) {
+  function linearBodyText(model, lang) {
+    var es = lang === "es";
     var N = model.comp.nutrients;
     var parts = [];
-    parts.push("Serving size " + model.serving);
-    parts.push("Servings per container " + model.servingsCount);
-    parts.push("Amount per serving: Calories " + F.fmt(N.kcal.rounded));
+    parts.push((es ? ES.servingSize : "Serving size") + " " + model.serving);
+    parts.push((es ? "Porciones por envase " : "Servings per container ") + model.servingsCount);
+    parts.push((es ? ("Cantidad por porción: " + ES.calories) : "Amount per serving: Calories") + " " + F.fmt(N.kcal.rounded));
     var order = ["fat", "sat", "trans", "chol", "sodium", "carb", "fiber", "sugars", "added", "protein", "vitd", "calcium", "iron", "potassium"];
     for (var i = 0; i < order.length; i++) {
       var n = N[order[i]];
-      var s = n.rowText;
+      var s = rowTextFor(lang, order[i], n.rounded);
       if (n.showPct && n.pct !== null) s += " (" + F.fmt(n.pct) + "% DV)";
       parts.push(s);
     }
     return parts.join(" · ") + ".";
   }
 
-  function planLinear(model) {
+  function planLinear(model, lang) {
+    var es = lang === "es";
     var W = 440, L = 10, R = 430;
     var prims = [];
     var y = 0;
 
-    prims.push(t(L, 24, "Nutrition Facts", 18, { bold: true }));
+    prims.push(t(L, 24, es ? ES.title : "Nutrition Facts", 18, { bold: true }));
     prims.push(line(0, 30, W, 30, 0.8));
     y = 38;
 
-    var body = linearBodyText(model);
+    var body = linearBodyText(model, lang);
     var lines = wrapApprox(body, 9.4, W - L * 2);
     for (var i = 0; i < lines.length; i++) { y += 13; prims.push(t(L, y, lines[i], 9.4)); }
     y += 4;
     prims.push(line(0, y, W, y, 0.5));
     y += 2;
-    var fnLines = wrapApprox(FOOTNOTE + " " + CAL_PER_GRAM, 7.8, W - L * 2);
+    var fnLines = wrapApprox(es ? (ES.footnote + " " + ES.calPerGram) : (FOOTNOTE + " " + CAL_PER_GRAM), 7.8, W - L * 2);
     for (var a = 0; a < fnLines.length; a++) { y += 9.4; prims.push(t(L, y, fnLines[a], 7.8)); }
     y += 6;
     var labelH = y;
 
-    var dLines = labelDisclaimerLines(W - L * 2, 6.6);
+    var dLines = es ? wrapApprox(ES.disclaimer, 6.6, W - L * 2) : labelDisclaimerLines(W - L * 2, 6.6);
     var dy = labelH + 12;
     for (var b = 0; b < dLines.length; b++) {
       prims.push(t(L, dy, dLines[b], 6.6, { color: "#555555" }));
       dy += 8;
     }
+    if (model.brandFooter) { prims.push(t(L, dy, model.brandFooter, 6.6, { bold: true, color: "#1a3a2c" })); dy += 8.4; }
     var H = Math.ceil(dy + 2);
 
     prims.unshift(frame(W, labelH));
     return { w: W, h: H, prims: prims, labelH: labelH };
   }
 
-  function planLabel(model) {
-    if (model.layout === "tabular") return planTabular(model);
-    if (model.layout === "linear") return planLinear(model);
-    return planVertical(model);
+  function planLabel(model, lang) {
+    lang = lang || "en";
+    if (model.layout === "tabular") return planTabular(model, lang);
+    if (model.layout === "linear") return planLinear(model, lang);
+    return planVertical(model, lang);
+  }
+  function planLabelEs(model) { return planLabel(model, "es"); }
+  function planAll(model) {
+    var plans = [planLabel(model, "en")];
+    if (model.bilingual) plans.push(planLabelEs(model));
+    return plans;
   }
 
   function xmlEsc(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-  function buildSvgString(plan) {
+  function svgPrimsMarkup(plan) {
     var out = [];
-    out.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + plan.w + ' ' + plan.h + '" width="' + plan.w + '" height="' + plan.h + '" role="img" aria-label="Nutrition Facts label preview" font-family="Helvetica, Arial, sans-serif">');
-    out.push('<rect x="0" y="0" width="' + plan.w + '" height="' + plan.h + '" fill="#ffffff"/>');
     plan.prims.forEach(function (p) {
       if (p.t === "rect") {
         out.push('<rect x="' + p.x + '" y="' + p.y + '" width="' + p.w + '" height="' + p.h + '" fill="#000000"/>');
@@ -341,21 +421,46 @@
         }
       }
     });
+    return out;
+  }
+
+  function plansSize(plans) {
+    var gap = 16;
+    var W = 0, H = 0;
+    plans.forEach(function (p) { if (p.w > W) W = p.w; H += p.h; });
+    H += gap * (plans.length - 1);
+    return { w: W, h: H, gap: gap };
+  }
+
+  function buildSvgFromPlans(plans) {
+    var size = plansSize(plans);
+    var out = [];
+    out.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + size.w + ' ' + size.h + '" width="' + size.w + '" height="' + size.h + '" role="img" aria-label="Nutrition Facts label preview" font-family="Helvetica, Arial, sans-serif">');
+    out.push('<rect x="0" y="0" width="' + size.w + '" height="' + size.h + '" fill="#ffffff"/>');
+    var off = 0;
+    plans.forEach(function (plan) {
+      var inner = svgPrimsMarkup(plan).join("");
+      out.push(plans.length === 1 ? inner : ('<g transform="translate(0,' + off + ')">' + inner + "</g>"));
+      off += plan.h + size.gap;
+    });
     out.push("</svg>");
     return out.join("");
   }
+
+  function buildSvgString(plan) { return buildSvgFromPlans([plan]); }
 
   // ---------- Preview + rounding basis ----------
   var lastPlan = null;
   function renderLabel() {
     var model = buildModel();
-    var plan = planLabel(model);
+    var plans = planAll(model);
+    var plan = plans[0];
     lastPlan = plan;
     var host = $("label-preview");
-    host.className = "label-preview " + model.layout;
-    host.innerHTML = buildSvgString(plan);
+    host.className = "label-preview " + model.layout + (model.bilingual ? " bilingual" : "");
+    host.innerHTML = buildSvgFromPlans(plans);
     var dim = $("label-dims");
-    if (dim) dim.textContent = "Label " + plan.w + " × " + Math.round(plan.labelH) + " pt — no watermark · " + (model.layout === "vertical" ? "Vertical" : model.layout === "tabular" ? "Tabular" : "Linear") + " layout";
+    if (dim) dim.textContent = "Label " + plan.w + " × " + Math.round(plan.labelH) + " pt" + (model.bilingual ? " (English + Español)" : "") + " — no watermark · " + (model.layout === "vertical" ? "Vertical" : model.layout === "tabular" ? "Tabular" : "Linear") + " layout";
     renderBasis(model.comp);
   }
 
@@ -444,10 +549,27 @@
     return PDFLib.rgb(isFinite(r) ? r : 0, isFinite(g) ? g : 0, isFinite(b) ? b : 0);
   }
 
-  async function buildPdfBytes() {
+  function base64ToBytes(b64) {
+    var bin = atob(b64);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function embedBrandLogo(doc, dataUrl, PDFLib) {
+    try {
+      var m = /^data:image\/(png|jpe?g);base64,(.+)$/i.exec(String(dataUrl || ""));
+      if (!m) return null;
+      var bytes = base64ToBytes(m[2]);
+      var kind = m[1].toLowerCase();
+      return kind === "png" ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
+    } catch (e) { return null; }
+  }
+
+  async function buildPdfBytes(modelArg) {
     var PDFLib = window.PDFLib;
-    var model = buildModel();
-    var plan = planLabel(model);
+    var model = modelArg || buildModel();
+    var plans = planAll(model);
     var doc = await PDFLib.PDFDocument.create();
     doc.setTitle(model.product + " — Nutrition Facts label");
     doc.setAuthor("NutriLabelOrbit");
@@ -457,19 +579,35 @@
     var regular = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
     var bold = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
     var fonts = { regular: regular, bold: bold };
-    var page = doc.addPage([612, 792]);
-    var originX = 54;
-    var originTop = 792 - 54;
-    drawPlan(page, plan, originX, originTop, fonts, PDFLib);
-
-    // Footer: disclaimer on every page + page line
+    var logo = model.brandLogo ? await embedBrandLogo(doc, model.brandLogo, PDFLib) : null;
     var gray = PDFLib.rgb(0.42, 0.45, 0.5);
-    var fy = 64;
-    var discLines = wrapWithFont(DISCLAIMER, 7.4, regular, 504);
-    for (var i = 0; i < discLines.length; i++) {
-      page.drawText(discLines[i], { x: 54, y: fy + (discLines.length - 1 - i) * 9.2, size: 7.4, font: regular, color: gray });
+    var brandInk = PDFLib.rgb(0.1, 0.28, 0.19);
+    var totalPages = plans.length;
+
+    for (var pi = 0; pi < plans.length; pi++) {
+      var plan = plans[pi];
+      var page = doc.addPage([612, 792]);
+      var originX = 54;
+      var originTop = 792 - 54;
+      drawPlan(page, plan, originX, originTop, fonts, PDFLib);
+
+      // Footer: disclaimer on every page + page line
+      var fy = 64;
+      var discLines = wrapWithFont(DISCLAIMER, 7.4, regular, 504);
+      for (var i = 0; i < discLines.length; i++) {
+        page.drawText(discLines[i], { x: 54, y: fy + (discLines.length - 1 - i) * 9.2, size: 7.4, font: regular, color: gray });
+      }
+      page.drawText(winAnsi("NutriLabelOrbit · 21 CFR 101.9 reference rounding helper · 100% local · Page " + (pi + 1) + " of " + totalPages), { x: 54, y: 28, size: 6.8, font: regular, color: gray });
+      if (model.brandFooter) {
+        page.drawText(winAnsi(model.brandFooter), { x: 54, y: 46, size: 8, font: bold, color: brandInk });
+      }
+      if (logo) {
+        var sc = Math.min(120 / logo.width, 56 / logo.height, 1);
+        var lw = logo.width * sc, lh = logo.height * sc;
+        var ly = Math.max(104, originTop - plan.h - 18 - lh);
+        page.drawImage(logo, { x: 54, y: ly, width: lw, height: lh });
+      }
     }
-    page.drawText(winAnsi("NutriLabelOrbit · 21 CFR 101.9 reference rounding helper · 100% local · Page 1 of 1"), { x: 54, y: 28, size: 6.8, font: regular, color: gray });
     return await doc.save();
   }
 
@@ -479,6 +617,7 @@
       var fn = slug(val("label-product")) + "-nutrition-label-" + currentLayout() + ".pdf";
       saveBlob(new Blob([bytes], { type: "application/pdf" }), fn);
       toast("PDF downloaded (" + fn + ")");
+      track("pdf_export", { layout: currentLayout(), pro: isPro(), bilingual: !!(isPro() && brand.bilingual), pages: (isPro() && brand.bilingual) ? 2 : 1 });
     } catch (e) {
       console.error(e);
       toast("Could not build the PDF: " + e.message);
@@ -487,24 +626,26 @@
 
   function downloadSvg() {
     var model = buildModel();
-    var plan = planLabel(model);
-    var svg = buildSvgString(plan);
+    var plans = planAll(model);
+    var svg = buildSvgFromPlans(plans);
     var fn = slug(val("label-product")) + "-nutrition-label-" + model.layout + ".svg";
     saveBlob(new Blob([svg], { type: "image/svg+xml" }), fn);
     toast("SVG downloaded (" + fn + ")");
+    track("svg_export", { layout: model.layout, pro: isPro(), bilingual: !!model.bilingual });
   }
 
   function downloadPng() {
     var model = buildModel();
-    var plan = planLabel(model);
-    var svg = buildSvgString(plan);
+    var plans = planAll(model);
+    var size = plansSize(plans);
+    var svg = buildSvgFromPlans(plans);
     var img = new Image();
     var svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     img.onload = function () {
-      var scale = Math.max(2, 1200 / plan.w);
+      var scale = Math.max(2, 1200 / size.w);
       var canvas = document.createElement("canvas");
-      canvas.width = Math.round(plan.w * scale);
-      canvas.height = Math.round(plan.h * scale);
+      canvas.width = Math.round(size.w * scale);
+      canvas.height = Math.round(size.h * scale);
       var ctx = canvas.getContext("2d");
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -514,6 +655,7 @@
         var fn = slug(val("label-product")) + "-nutrition-label-" + model.layout + "-" + canvas.width + "px.png";
         saveBlob(blob, fn);
         toast("PNG downloaded (" + fn + ")");
+        track("png_export", { layout: model.layout, pro: isPro(), bilingual: !!model.bilingual });
       }, "image/png");
     };
     img.onerror = function () { toast("Could not render the PNG"); };
@@ -522,8 +664,9 @@
 
   function printLabel() {
     var model = buildModel();
-    var plan = planLabel(model);
-    var svg = buildSvgString(plan);
+    var plans = planAll(model);
+    var size = plansSize(plans);
+    var svg = buildSvgFromPlans(plans);
     var frame = document.createElement("iframe");
     frame.style.position = "fixed";
     frame.style.right = "0"; frame.style.bottom = "0";
@@ -533,7 +676,7 @@
     doc.open();
     doc.write("<!doctype html><html><head><meta charset='utf-8'><title>" + esc(model.product + " — Nutrition Facts") + "</title><style>" +
       "body{margin:24px;background:#fff;font-family:Helvetica,Arial,sans-serif}" +
-      "svg{width:" + plan.w + "pt;height:" + plan.h + "pt;display:block}" +
+      "svg{width:" + size.w + "pt;height:" + size.h + "pt;display:block}" +
       "@page{margin:12mm}</style></head><body>" + svg + "</body></html>");
     doc.close();
     setTimeout(function () {
@@ -955,6 +1098,253 @@
     toast("Recipe cleared");
   }
 
+  // ---------- Brand & language (Pro) ----------
+  var brand = { footer: "", logo: "", bilingual: false };
+  function loadBrand() {
+    try {
+      var raw = localStorage.getItem(BRAND_KEY);
+      if (raw) {
+        var b = JSON.parse(raw) || {};
+        brand.footer = typeof b.footer === "string" ? b.footer : "";
+        brand.logo = typeof b.logo === "string" ? b.logo : "";
+        brand.bilingual = !!b.bilingual;
+      }
+    } catch (e) { /* corrupt or blocked */ }
+  }
+  function saveBrand() {
+    try { localStorage.setItem(BRAND_KEY, JSON.stringify({ footer: brand.footer, logo: brand.logo, bilingual: brand.bilingual })); } catch (e) { /* private mode */ }
+  }
+  function renderLogoPreview() {
+    var host = $("brand-logo-preview");
+    if (!host) return;
+    var b = brandSettings();
+    if (b.logo) host.innerHTML = '<img alt="Brand logo preview" src="' + esc(b.logo) + '" /><span>Logo shows on the PDF label sheet.</span>';
+    else host.innerHTML = "";
+  }
+  function syncBrandUI() {
+    var cb = $("pro-bilingual");
+    if (cb) cb.checked = !!(isPro() && brand.bilingual);
+    var f = $("brand-footer");
+    if (f) f.value = isPro() ? brand.footer : "";
+    renderLogoPreview();
+  }
+  function readLogoFile(file) {
+    if (!file) return;
+    if (!/^image\/(png|jpeg)$/i.test(file.type)) { toast("Use a PNG or JPG logo."); return; }
+    if (file.size > 2 * 1024 * 1024) { toast("Logo is too large — keep it under 2 MB."); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      brand.logo = String(reader.result || "");
+      saveBrand();
+      renderLogoPreview();
+      renderLabel();
+      toast("Logo saved in this browser — it will draw on the PDF label sheet.");
+      track("brand_logo", { set: true });
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ---------- Saved recipe library (free: 1, Pro: unlimited) ----------
+  var library = [];
+  function loadLibrary() {
+    try {
+      var raw = localStorage.getItem(LIB_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      library = Array.isArray(arr) ? arr.filter(function (x) { return x && x.state && x.state.label; }) : [];
+    } catch (e) { library = []; }
+  }
+  function persistLibrary() {
+    try { localStorage.setItem(LIB_KEY, JSON.stringify(library)); } catch (e) { toast("Could not save — browser storage is full or blocked."); }
+  }
+  function libraryLimitText() {
+    return isPro() ? library.length + " saved · unlimited (Pro)" : library.length + " of " + FREE_SAVED_LIMIT + " saved (Free plan — 1 recipe)";
+  }
+  function renderLibrary() {
+    var list = $("lib-list");
+    var count = $("lib-count");
+    if (count) count.textContent = libraryLimitText();
+    if (!list) return;
+    if (!library.length) { list.innerHTML = '<p class="muted small">No saved recipes yet. Fill in a recipe or label above and press "Save current recipe".</p>'; return; }
+    var html = "";
+    library.forEach(function (item) {
+      var when = item.savedAt ? String(item.savedAt).slice(0, 10) : "";
+      var kcal = item.state && item.state.label && item.state.label.nutrients ? item.state.label.nutrients.kcal : "";
+      html += '<div class="lib-row" data-lib-id="' + esc(item.id) + '">' +
+        '<div class="lib-meta"><strong>' + esc(item.name || "Saved recipe") + '</strong>' +
+        '<span>' + esc(when) + (kcal !== "" && kcal != null ? ' · ' + esc(kcal) + ' kcal' : '') + '</span></div>' +
+        '<div class="lib-actions">' +
+          '<button type="button" class="btn-secondary btn-sm" data-lib-action="load" data-lib-id="' + esc(item.id) + '">Load</button>' +
+          '<button type="button" class="btn-mini" data-lib-action="delete" data-lib-id="' + esc(item.id) + '">Delete</button>' +
+        '</div></div>';
+    });
+    list.innerHTML = html;
+  }
+  function saveCurrentRecipe() {
+    if (!isPro() && library.length >= FREE_SAVED_LIMIT) {
+      toast("The free plan keeps 1 saved recipe — Pro keeps unlimited recipes and batch ZIP export.");
+      proGate("library");
+      return;
+    }
+    var name = val("lib-name") || val("recipe-name") || val("label-product") || "Saved recipe";
+    library.push({ id: "r" + Date.now() + Math.floor(Math.random() * 1000), name: name, savedAt: new Date().toISOString(), state: captureState() });
+    persistLibrary();
+    renderLibrary();
+    toast("Saved \u201C" + name + "\u201D in this browser (" + library.length + " saved)");
+    track("recipe_saved", { pro: isPro(), count: library.length });
+  }
+  function loadSavedRecipe(id) {
+    var item = null;
+    for (var i = 0; i < library.length; i++) if (String(library[i].id) === String(id)) item = library[i];
+    if (!item) return;
+    applyState(item.state);
+    autosave();
+    toast("Loaded \u201C" + (item.name || "Saved recipe") + "\u201D");
+    track("recipe_loaded", { pro: isPro(), count: library.length });
+  }
+  function deleteSavedRecipe(id) {
+    library = library.filter(function (x) { return String(x.id) !== String(id); });
+    persistLibrary();
+    renderLibrary();
+    toast("Saved recipe removed");
+  }
+
+  // ---------- Local ZIP writer (Store/Deflate, no dependencies) ----------
+  var CRC_TABLE = null;
+  function crcTable() {
+    if (CRC_TABLE) return CRC_TABLE;
+    var table = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      table[n] = c >>> 0;
+    }
+    CRC_TABLE = table;
+    return table;
+  }
+  function crc32(bytes) {
+    var table = crcTable();
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ table[(crc ^ bytes[i]) & 0xFF];
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  function dosDateTime(d) {
+    var time = ((d.getHours() & 31) << 11) | ((d.getMinutes() & 63) << 5) | ((Math.floor(d.getSeconds() / 2)) & 31);
+    var date = (((d.getFullYear() - 1980) & 127) << 9) | (((d.getMonth() + 1) & 15) << 5) | (d.getDate() & 31);
+    return { time: time, date: date };
+  }
+  async function deflateRaw(bytes) {
+    if (typeof CompressionStream === "undefined" || typeof Response === "undefined") return null;
+    try {
+      var stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    } catch (e) { return null; }
+  }
+  async function buildZip(entries) {
+    var encoder = new TextEncoder();
+    var stamp = dosDateTime(new Date());
+    var parts = [];
+    var central = [];
+    var offset = 0;
+    for (var i = 0; i < entries.length; i++) {
+      var nameBytes = encoder.encode(entries[i].name);
+      var raw = entries[i].data;
+      var crc = crc32(raw);
+      var method = 0;
+      var payload = raw;
+      if (raw.length > 512) {
+        var deflated = await deflateRaw(raw);
+        if (deflated && deflated.length < raw.length) { method = 8; payload = deflated; }
+      }
+      var local = new Uint8Array(30 + nameBytes.length);
+      var lv = new DataView(local.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, method, true);
+      lv.setUint16(10, stamp.time, true);
+      lv.setUint16(12, stamp.date, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, payload.length, true);
+      lv.setUint32(22, raw.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      local.set(nameBytes, 30);
+      parts.push(local, payload);
+
+      var cd = new Uint8Array(46 + nameBytes.length);
+      var cv = new DataView(cd.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, method, true);
+      cv.setUint16(12, stamp.time, true);
+      cv.setUint16(14, stamp.date, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, payload.length, true);
+      cv.setUint32(24, raw.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cd.set(nameBytes, 46);
+      central.push(cd);
+      offset += local.length + payload.length;
+    }
+    var centralSize = 0;
+    for (var j = 0; j < central.length; j++) centralSize += central[j].length;
+    var eocd = new Uint8Array(22);
+    var ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+    var total = offset + centralSize + eocd.length;
+    var out = new Uint8Array(total);
+    var pos = 0;
+    for (var p1 = 0; p1 < parts.length; p1++) { out.set(parts[p1], pos); pos += parts[p1].length; }
+    for (var q = 0; q < central.length; q++) { out.set(central[q], pos); pos += central[q].length; }
+    out.set(eocd, pos);
+    return out;
+  }
+
+  async function downloadBatchZip() {
+    if (!isPro()) { proGate("batch_zip"); return; }
+    if (!library.length) { toast("Save at least one recipe first — the batch ZIP uses the saved recipe library."); return; }
+    try {
+      var enc = new TextEncoder();
+      var entries = [];
+      var manifest = ["NutriLabelOrbit — batch label export", "Generated: " + new Date().toISOString(), "Recipes: " + library.length, ""];
+      for (var i = 0; i < library.length; i++) {
+        var item = library[i];
+        var model = modelFromState(item.state);
+        var plans = planAll(model);
+        var base = slug(item.name || model.product || "recipe");
+        var pdfBytes = await buildPdfBytes(model);
+        entries.push({ name: base + "-nutrition-label-" + model.layout + ".pdf", data: pdfBytes });
+        entries.push({ name: base + "-nutrition-label-" + model.layout + ".svg", data: enc.encode(buildSvgFromPlans(plans)) });
+        entries.push({ name: base + ".json", data: enc.encode(JSON.stringify({ app: APP_NAME, version: 1, savedAt: new Date().toISOString(), name: item.name || "", disclaimer: DISCLAIMER, state: item.state }, null, 2)) });
+        manifest.push("- " + base + ": " + base + "-nutrition-label-" + model.layout + ".pdf, " + base + "-nutrition-label-" + model.layout + ".svg, " + base + ".json");
+      }
+      manifest.push("", DISCLAIMER);
+      entries.unshift({ name: "manifest.txt", data: enc.encode(manifest.join("\n")) });
+      var zip = await buildZip(entries);
+      saveBlob(new Blob([zip], { type: "application/zip" }), "nutrilabelorbit-labels.zip");
+      toast("Batch ZIP downloaded (" + entries.length + " files)");
+      track("batch_zip_download", { recipes: library.length, files: entries.length });
+    } catch (e) {
+      console.error(e);
+      toast("Could not build the batch ZIP: " + e.message);
+    }
+  }
+
   // ---------- Event wiring ----------
   function bind() {
     document.querySelectorAll(".tab[data-tab]").forEach(function (b) {
@@ -1034,12 +1424,89 @@
       if (this.files && this.files[0]) { loadJsonFile(this.files[0]); this.value = ""; }
     });
     $("autosave").addEventListener("change", function () { if (this.checked) autosave(); });
+
+    // Pro: buy CTA click tracking (section + modal)
+    ["proBuyBtn", "proModalBuy"].forEach(function (id) {
+      var a = $(id);
+      if (a) a.addEventListener("click", function () { track("pro_buy_click", { placement: id === "proBuyBtn" ? "section" : "modal" }); });
+    });
+
+    // Pro: brand & language (Label tab)
+    var bi = $("pro-bilingual");
+    if (bi) {
+      bi.addEventListener("change", function () {
+        if (!isPro()) { bi.checked = false; proGate("bilingual"); return; }
+        brand.bilingual = !!bi.checked;
+        saveBrand();
+        renderLabel();
+        track("bilingual_toggle", { on: brand.bilingual });
+      });
+    }
+    var bf = $("brand-footer");
+    if (bf) {
+      bf.addEventListener("focus", function () { if (!isPro()) { bf.blur(); proGate("brand_footer"); } });
+      bf.addEventListener("input", function () {
+        if (!isPro()) { bf.value = ""; proGate("brand_footer"); return; }
+        brand.footer = bf.value;
+        saveBrand();
+        renderLabel();
+      });
+    }
+    var bl = $("brand-logo");
+    if (bl) {
+      bl.addEventListener("click", function (e) { if (!isPro()) { e.preventDefault(); proGate("brand_logo"); } });
+      bl.addEventListener("change", function () {
+        if (!isPro()) { this.value = ""; return; }
+        readLogoFile(this.files && this.files[0]);
+        this.value = "";
+      });
+    }
+    var blc = $("brand-logo-clear");
+    if (blc) {
+      blc.addEventListener("click", function () {
+        if (!isPro()) { proGate("brand_logo"); return; }
+        brand.logo = "";
+        saveBrand();
+        renderLogoPreview();
+        renderLabel();
+        toast("Logo removed");
+      });
+    }
+
+    // Pro: saved recipe library + batch ZIP
+    var ls = $("lib-save");
+    if (ls) ls.addEventListener("click", saveCurrentRecipe);
+    var lz = $("lib-zip");
+    if (lz) lz.addEventListener("click", downloadBatchZip);
+    var ll = $("lib-list");
+    if (ll) ll.addEventListener("click", function (e) {
+      var el = e.target && e.target.closest ? e.target.closest("[data-lib-action]") : null;
+      if (!el) return;
+      var act = el.getAttribute("data-lib-action");
+      var id = el.getAttribute("data-lib-id");
+      if (act === "load") loadSavedRecipe(id);
+      else if (act === "delete") deleteSavedRecipe(id);
+    });
+
+    // Pro license state changes → refresh library, brand UI and label preview
+    var pa = proApi();
+    if (pa && pa.onChange) {
+      pa.onChange(function () {
+        renderLibrary();
+        syncBrandUI();
+        renderLabel();
+      });
+    }
   }
 
   function init() {
+    loadBrand();
+    loadLibrary();
     bind();
     renderIngredientRows();
     refreshRecipe();
+    syncBrandUI();
+    renderLibrary();
     renderLabel();
 
     // restore autosave (if present)
@@ -1050,6 +1517,9 @@
         if (data && data.app === APP_NAME && data.state) applyState(data.state);
       }
     } catch (e) { /* ignore */ }
+    syncBrandUI();
+    renderLibrary();
+    renderLabel();
 
     // deep link tabs
     var h = (location.hash || "").replace("#", "");
@@ -1059,11 +1529,19 @@
   // expose a small test surface
   window.NutriLabelOrbit = {
     buildModel: buildModel,
+    modelFromState: modelFromState,
     planLabel: planLabel,
+    planAll: planAll,
+    plansSize: plansSize,
     buildSvgString: buildSvgString,
+    buildSvgFromPlans: buildSvgFromPlans,
+    buildPdfBytes: buildPdfBytes,
     computeRecipe: computeRecipe,
     ingredientStatement: ingredientStatement,
     containsStatement: containsStatement,
+    library: function () { return library; },
+    brand: function () { return brandSettings(); },
+    isPro: isPro,
     DISCLAIMER: DISCLAIMER
   };
 

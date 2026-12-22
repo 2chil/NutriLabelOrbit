@@ -3,6 +3,27 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('nutrilabelorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-BL2QETL5KJ');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BL2QETL5KJ"></script>
+
 <title>Page not found — NutriLabelOrbit</title>
 <meta name="description" content="The page you were looking for does not exist. Return to the NutriLabelOrbit FDA Nutrition Facts label generator and recipe nutrition calculator." />
 <link rel="canonical" href="https://nutrilabelorbit.runlocaltools.com/404.html" />
@@ -82,5 +103,6 @@
     <a href="https://leaseorbit.runlocaltools.com/">LeaseOrbit</a>
   </div>
 </footer>
+<script src="assets/consent.js" defer></script>
 </body>
 </html>

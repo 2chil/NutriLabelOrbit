@@ -3,22 +3,43 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('nutrilabelorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-BL2QETL5KJ');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BL2QETL5KJ"></script>
+
 <title>Privacy Policy — NutriLabelOrbit</title>
-<meta name="description" content="NutriLabelOrbit privacy policy: recipes, ingredient weights and nutrient values stay in your browser. No upload, no account, no analytics, no cookies." />
+<meta name="description" content="NutriLabelOrbit privacy policy: recipes, ingredient weights and nutrient values stay in your browser. No upload, no account. Analytics only with cookie consent." />
 <link rel="canonical" href="https://nutrilabelorbit.runlocaltools.com/privacy.html" />
 <meta name="robots" content="index, follow" />
 <meta name="theme-color" content="#06120d" />
 <meta property="og:site_name" content="NutriLabelOrbit" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Privacy Policy — NutriLabelOrbit" />
-<meta property="og:description" content="NutriLabelOrbit privacy policy: recipes, ingredient weights and nutrient values stay in your browser. No upload, no account, no analytics, no cookies." />
+<meta property="og:description" content="NutriLabelOrbit privacy policy: recipes, ingredient weights and nutrient values stay in your browser. No upload, no account. Analytics only with cookie consent." />
 <meta property="og:url" content="https://nutrilabelorbit.runlocaltools.com/privacy.html" />
 <meta property="og:image" content="https://nutrilabelorbit.runlocaltools.com/assets/og-image.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Privacy Policy — NutriLabelOrbit" />
-<meta name="twitter:description" content="NutriLabelOrbit privacy policy: recipes, ingredient weights and nutrient values stay in your browser. No upload, no account, no analytics, no cookies." />
+<meta name="twitter:description" content="NutriLabelOrbit privacy policy: recipes, ingredient weights and nutrient values stay in your browser. No upload, no account. Analytics only with cookie consent." />
 <meta name="twitter:image" content="https://nutrilabelorbit.runlocaltools.com/assets/og-image.png" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="assets/style.css" />
@@ -48,7 +69,7 @@
     <p class="muted">Last updated: 23 December 2026</p>
 
     <div class="prose-card" style="margin:14px 0 22px">
-      <strong>Short version:</strong> NutriLabelOrbit runs entirely in your browser. Your recipes, ingredient weights, nutrient values and labels are never sent to a server. There is no account, no analytics, no advertising and no cookie.
+      <strong>Short version:</strong> NutriLabelOrbit runs entirely in your browser. Your recipes, ingredient weights, nutrient values and labels are never sent to a server. There is no account and no advertising. Google Analytics 4 runs only if you accept cookies (Consent Mode v2 — denied by default); a Pro license key is checked with Gumroad only when you activate it.
     </div>
 
     <h2>What data the tool handles</h2>
@@ -57,17 +78,27 @@
     <h2>What is stored, and where</h2>
     <ul>
       <li><strong>This browser only (localStorage):</strong> if "Autosave in this browser" is checked (it is on by default), the current label and recipe state is saved in your browser's local storage under the key <code>nutrilabelorbit_draft_v1</code>. It is not sent anywhere. Unchecking Autosave stops further writes; the Clear buttons reset the fields, and clearing site data in your browser removes it.</li>
+      <li><strong>Pro features (localStorage, only when you use them):</strong> saved recipes in the library under <code>nutrilabelorbit_recipes_v1</code>, the brand footer / logo / bilingual setting under <code>nutrilabelorbit_brand_v1</code>, and an activated Pro license under <code>nutrilabelorbit_pro_license</code> (the license key, the email on the Gumroad purchase and activation times). These stay on your device.</li>
+      <li><strong>Cookie choice (localStorage):</strong> your banner choice is stored under <code>nutrilabelorbit_consent</code> (<code>granted</code> or <code>denied</code>) so the banner is not shown again.</li>
       <li><strong>Files you download:</strong> "Save JSON" writes a backup file to your device via your browser's download. "Load JSON" reads a file you choose. Neither leaves your device.</li>
       <li><strong>Generated files:</strong> the PDF, SVG and PNG are built in your browser from the values on screen and saved through your browser's download.</li>
     </ul>
 
     <h2>What is not used</h2>
     <ul>
-      <li>No server or API receives your data. After the page's own files load, the tool makes no network requests.</li>
-      <li>No cookies, no session storage, no browser fingerprinting.</li>
-      <li>No analytics, advertising, pixels or third-party scripts, fonts or CDNs.</li>
-      <li>No account, email address or payment information is requested by the free tool.</li>
+      <li>No server or API receives your recipe or label data. Google Analytics 4 (page visits and anonymous button events) runs only after you accept cookies; when you decline, <code>analytics_storage</code> stays <code>denied</code> and no analytics request is made with your data.</li>
+      <li>No advertising, pixels or ad networks. No third-party fonts or CDNs — the page loads only its own files, plus the Google tag script <code>googletagmanager.com/gtag/js</code> for GA4.</li>
+      <li>No account or email address is requested by the free tool.</li>
+      <li>No session storage and no browser fingerprinting.</li>
     </ul>
+
+    <h2 id="cookies">Cookies and Google Analytics (Consent Mode v2)</h2>
+    <p>This site uses Google Analytics 4 (measurement ID <code>G-BL2QETL5KJ</code>, run by Google) to count visits and see which tools and buttons are used. It is configured with Google Consent Mode v2: on every page load, <code>ad_storage</code>, <code>ad_user_data</code>, <code>ad_personalization</code> and <code>analytics_storage</code> start as <code>denied</code>. Google Analytics cookies are only written if you press <strong>Accept</strong> in the cookie banner (which sets <code>analytics_storage: granted</code>). If you press <strong>Decline</strong>, or do not choose, analytics storage stays denied.</p>
+    <p>What is never sent: recipe names, ingredient names or weights, nutrient values, product names, saved recipes, brand logo or footer, and license keys. The events are anonymous and carry only technical details such as the layout name or whether Pro is active. You can change your choice at any time with the <strong>Cookie settings</strong> link in the footer, and you can clear the choice by clearing this site's data in your browser.</p>
+    <p>Your choice is stored in this browser only under <code>nutrilabelorbit_consent</code>; this site sets no cookies of its own.</p>
+
+    <h2>Pro license and Gumroad</h2>
+    <p>NutriLabelOrbit Pro ($19 one-time) is sold by Gumroad, which processes the purchase under its own privacy policy. When you click <strong>Activate license</strong> (or when an activated license is re-checked once every 7 days), your browser sends the license key and NutriLabelOrbit's product ID to Gumroad's license API at <code>https://api.gumroad.com/v2/licenses/verify</code>. Nothing about your recipes, labels or nutrient values is sent. The free tool never contacts Gumroad.</p>
 
     <h2>Hosting</h2>
     <p>The site is served as static files by GitHub Pages under the <a href="https://runlocaltools.com/">runlocaltools.com</a> domain (Cloudflare DNS). GitHub may record standard web-server logs (such as IP address, user agent, requested file and time) when your browser requests the page files, as any web host does; NutriLabelOrbit does not receive, combine or use those logs. See GitHub's own privacy statement for details.</p>
@@ -122,5 +153,6 @@
     <a href="https://leaseorbit.runlocaltools.com/">LeaseOrbit</a>
   </div>
 </footer>
+<script src="assets/consent.js" defer></script>
 </body>
 </html>

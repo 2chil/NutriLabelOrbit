@@ -37,6 +37,7 @@ SHOTS.mkdir(parents=True, exist_ok=True)
 OUT.mkdir(parents=True, exist_ok=True)
 
 BASE = "https://nutrilabelorbit.runlocaltools.com/"
+GA_ID = "G-BL2QETL5KJ"
 DISCLAIMER = ("Not regulatory/FDA compliance certification or laboratory analysis. Rounded values follow "
               "reference 21 CFR 101.9 rules as a helper only—verify final labels with a qualified food "
               "regulatory professional or lab.")
@@ -86,6 +87,25 @@ async def dl(page, selector, timeout=60000):
     return await info.value
 
 
+async def stub_ga(context, ga_reqs=None):
+    async def handler(route):
+        if ga_reqs is not None:
+            ga_reqs.append(route.request.url)
+        if "googletagmanager.com" in route.request.url:
+            await route.fulfill(status=200, content_type="application/javascript", body="/* GA stub for live tests */")
+        else:
+            await route.fulfill(status=204, content_type="text/plain", body="")
+    await context.route("https://www.googletagmanager.com/**", handler)
+    await context.route("https://*.google-analytics.com/**", handler)
+    await context.route("https://*.analytics.google.com/**", handler)
+
+
+async def choose_consent(page, value):
+    await page.wait_for_selector("#cookie-banner.is-open", timeout=10000)
+    await page.click(f'#cookie-banner [data-consent-choice="{value}"]')
+    await page.wait_for_timeout(300)
+
+
 async def main():
     st, _, loc = fetch("https://2chil.github.io/NutriLabelOrbit/", follow=False)
     check("2chil.github.io/NutriLabelOrbit/ -> 301", st == 301, st)
@@ -99,7 +119,10 @@ async def main():
 
     for path in ["", "about.html", "faq.html", "privacy.html", "robots.txt", "sitemap.xml",
                  "assets/style.css", "assets/app.js", "assets/fda.js", "assets/foods.js",
-                 "assets/vendor/pdf-lib.min.js", "assets/og-image.png", "assets/favicon.svg", "404.html"]:
+                 "assets/vendor/pdf-lib.min.js", "assets/og-image.png", "assets/favicon.svg", "404.html",
+                 "assets/consent.js", "assets/pro.js",
+                 "fda-nutrition-facts-label-generator.html", "recipe-nutrition-calculator.html",
+                 "free-nutrition-label-maker.html", "tabular-linear-nutrition-label.html"]:
         st, body, _ = fetch(BASE + path)
         check("live 200: /" + path, st == 200 and len(body) > 0, st)
 
@@ -109,11 +132,25 @@ async def main():
     check("live og:image", "https://nutrilabelorbit.runlocaltools.com/assets/og-image.png" in idx)
     check("live disclaimer in html", DISCLAIMER in norm(idx))
     check("live JSON-LD WebApplication", '"@type": "WebApplication"' in idx and '"@type": "FAQPage"' in idx)
+    check("live: GA4 + Consent Mode v2 denied default + consent.js",
+          GA_ID in idx and "gtag('consent', 'default'" in idx and "analytics_storage: 'denied'" in idx
+          and ('src="https://www.googletagmanager.com/gtag/js?id=' + GA_ID + '"') in idx and 'src="assets/consent.js"' in idx)
+    check("live: Pro live on Gumroad $19", "https://2chil.gumroad.com/l/nutrilabelorbit-pro" in idx and "$19" in idx
+          and 'id="proModal"' in idx and "Already bought? Activate license" in idx)
+    for pth in ["fda-nutrition-facts-label-generator.html", "recipe-nutrition-calculator.html",
+                "free-nutrition-label-maker.html", "tabular-linear-nutrition-label.html"]:
+        st2, body2, _ = fetch(BASE + pth)
+        h2 = body2.decode("utf-8", "ignore")
+        ok = (st2 == 200 and ('<link rel="canonical" href="' + BASE + pth + '"') in h2 and "FAQPage" in h2
+              and "BreadcrumbList" in h2 and 'href="index.html#tool"' in h2 and GA_ID in h2 and DISCLAIMER in norm(h2))
+        check("live pSEO page: " + pth, ok, st2)
     st, sm, _ = fetch(BASE + "sitemap.xml")
     root = ET.fromstring(sm)
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text for e in root.findall(".//s:loc", ns)]
-    check("live sitemap 4 URLs", len(locs) == 4 and locs[0] == BASE, locs)
+    check("live sitemap 8 URLs", len(locs) == 8 and locs[0] == BASE and (BASE + "fda-nutrition-facts-label-generator.html") in locs
+          and (BASE + "recipe-nutrition-calculator.html") in locs and (BASE + "free-nutrition-label-maker.html") in locs
+          and (BASE + "tabular-linear-nutrition-label.html") in locs, locs)
     st, rb, _ = fetch(BASE + "robots.txt")
     check("live robots sitemap", b"Sitemap: https://nutrilabelorbit.runlocaltools.com/sitemap.xml" in rb)
     st, og, _ = fetch(BASE + "assets/og-image.png")
@@ -134,7 +171,18 @@ async def main():
             await route.continue_()
 
         await ctx.route("**/*", on_route)
+        ga_reqs = []
+        await stub_ga(ctx, ga_reqs)
         await page.goto(BASE, wait_until="networkidle")
+        dl0 = await page.evaluate("window.dataLayer.map(a => [a[0], a[1], a[2] || {}])")
+        check("live: consent default denies analytics (Consent Mode v2)",
+              bool(dl0) and dl0[0][0] == "consent" and dl0[0][1] == "default" and dl0[0][2].get("analytics_storage") == "denied",
+              str(dl0[:1])[:120])
+        check("live: gtag config uses " + GA_ID, any(r[0] == "config" and r[1] == GA_ID for r in dl0))
+        check("live: cookie banner shown on first visit", await page.is_visible("#cookie-banner") is True)
+        await choose_consent(page, "denied")
+        check("live: Decline stores nutrilabelorbit_consent=denied", await page.evaluate("localStorage.getItem('nutrilabelorbit_consent')") == "denied")
+        check("live: footer Cookie settings injected", await page.evaluate("!!document.querySelector('.site-footer [data-cookie-settings]')") is True)
         check("live: zero errors on load", len(errs) == 0, errs[:3])
 
         await page.click("#btn-sample-label")
@@ -235,17 +283,23 @@ async def main():
         # network audit
         bad = [r for r in reqs if r["method"] != "GET" or r["post"] or not r["url"].startswith("https://nutrilabelorbit.runlocaltools.com/")]
         check("live: all requests GET to nutrilabelorbit.runlocaltools.com/", len(bad) == 0, bad[:4])
+        check("live: GA4 tag requested from googletagmanager (stubbed)",
+              any(u == ("https://www.googletagmanager.com/gtag/js?id=" + GA_ID) for u in ga_reqs), str(sorted(set(ga_reqs))[:4]))
+        check("live: no ad hosts requested", not any(("doubleclick" in u or "googleads" in u) for u in ga_reqs), str(ga_reqs[:4]))
         check("live: no cookies", len(await ctx.cookies()) == 0)
         check("live: zero console/page errors", len(errs) == 0, errs[:4])
         await ctx.close()
 
         # mobile
         mctx = await browser.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True)
+        await stub_ga(mctx)
         mp = await mctx.new_page()
         merrs = []
         mp.on("console", lambda m: merrs.append(m.text) if m.type == "error" else None)
         mp.on("pageerror", lambda e: merrs.append(str(e)))
         await mp.goto(BASE, wait_until="networkidle")
+        check("live mobile: cookie banner visible on first visit", await mp.is_visible("#cookie-banner") is True)
+        await choose_consent(mp, "denied")
         await mp.click("#btn-sample-label")
         await mp.wait_for_timeout(300)
         over = await mp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")

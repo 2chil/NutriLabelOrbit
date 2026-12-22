@@ -3,6 +3,27 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('nutrilabelorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-BL2QETL5KJ');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BL2QETL5KJ"></script>
+
 <title>FAQ — NutriLabelOrbit label generator &amp; recipe calculator</title>
 <meta name="description" content="Answers about NutriLabelOrbit: 21 CFR 101.9 rounding rules, %DV, Vertical/Tabular/Linear labels, recipe calculator, allergens, PDF export and privacy." />
 <link rel="canonical" href="https://nutrilabelorbit.runlocaltools.com/faq.html" />
@@ -32,7 +53,7 @@
       "name": "Is NutriLabelOrbit free?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. The label generator, the recipe nutrition calculator, all three layouts (Vertical, Tabular, Linear), the 21 CFR 101.9 rounding and %DV basis, the PDF / SVG / PNG downloads and JSON backup are free. No account, no payment and no email are required. A Pro tier at a one-time $19 is planned for multi-recipe and brand features and is not on sale yet."
+        "text": "Yes. The label generator, the recipe nutrition calculator, all three layouts (Vertical, Tabular, Linear), the 21 CFR 101.9 rounding and %DV basis, the PDF / SVG / PNG downloads, JSON backup and 1 saved recipe are free. No account, no payment and no email are required. An optional one-time $19 Pro license adds unlimited saved recipes, a batch label ZIP, bilingual EN/ES labels, a brand logo and a custom footer."
       }
     },
     {
@@ -48,7 +69,7 @@
       "name": "Does NutriLabelOrbit upload my recipe?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. Everything runs in your browser tab. Recipe names, ingredient weights, nutrient values and saved labels are never sent to a server: the page loads only its own files, has no analytics, no advertisements and no cookies. JSON backups and localStorage autosave stay on your device."
+        "text": "No. Everything runs in your browser tab. Recipe names, ingredient weights, nutrient values and saved labels are never sent to a server: the page loads only its own files. Google Analytics 4 (anonymous page-visit counts) runs only after you accept cookies — analytics_storage is denied by default (Consent Mode v2) and no recipe or nutrient value is ever sent. JSON backups and localStorage autosave stay on your device."
       }
     },
     {
@@ -144,15 +165,15 @@
       "name": "Does the app store anything on a server?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. The page is static, loads only its own files from runlocaltools.com, and makes no network requests after loading. The only storage used is this browser's localStorage (the optional autosave) and the JSON file you download yourself. See the privacy policy."
+        "text": "No. Recipe and label data never leaves your browser; the only storage is this browser's localStorage (optional autosave, saved recipes, brand settings, license) and the JSON file you download yourself. The only network requests are the GA4 tag (only active with your cookie consent) and, when you activate or re-check a Pro license, Gumroad's license API. See the privacy policy."
       }
     },
     {
       "@type": "Question",
-      "name": "What will NutriLabelOrbit Pro include?",
+      "name": "What is NutriLabelOrbit Pro and how much does it cost?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Pro is planned as a one-time $19 lifetime license: unlimited saved recipes, bilingual EN/ES labels, batch ZIP export, custom brand templates and print sheets (Avery / label stock). It is not on sale yet."
+        "text": "NutriLabelOrbit Pro is an optional one-time $19 lifetime license: unlimited saved recipes in a local library (free: 1 saved recipe), batch label ZIP (nutrilabelorbit-labels.zip with a PDF, SVG and JSON backup per saved recipe), a bilingual English/Spanish panel (Datos de Nutrición), and a brand logo + custom footer on exports. The free tool stays free. Buy on Gumroad at https://2chil.gumroad.com/l/nutrilabelorbit-pro; open the Pro section, click Already bought? Activate license, paste the key and press Activate license."
       }
     }
   ]
@@ -186,7 +207,7 @@
     <div class="faq-list">
       <details open>
         <summary>Is NutriLabelOrbit free?</summary>
-        <p>Yes. The label generator, the recipe nutrition calculator, all three layouts (Vertical, Tabular, Linear), the 21 CFR 101.9 rounding and %DV basis, the PDF / SVG / PNG downloads and JSON backup are free. No account, no payment and no email are required. A Pro tier at a one-time $19 is planned for multi-recipe and brand features and is not on sale yet.</p>
+        <p>Yes. The label generator, the recipe nutrition calculator, all three layouts (Vertical, Tabular, Linear), the 21 CFR 101.9 rounding and %DV basis, the PDF / SVG / PNG downloads, JSON backup and 1 saved recipe are free. No account, no payment and no email are required. An optional one-time $19 <a href="index.html#pro">Pro license</a> adds unlimited saved recipes, a batch label ZIP, bilingual EN/ES labels, a brand logo and a custom footer.</p>
       </details>
       <details>
         <summary>Is NutriLabelOrbit FDA-approved or a compliance certification?</summary>
@@ -194,7 +215,7 @@
       </details>
       <details>
         <summary>Does NutriLabelOrbit upload my recipe?</summary>
-        <p>No. Everything runs in your browser tab. Recipe names, ingredient weights, nutrient values and saved labels are never sent to a server: the page loads only its own files, has no analytics, no advertisements and no cookies. JSON backups and localStorage autosave stay on your device.</p>
+        <p>No. Everything runs in your browser tab. Recipe names, ingredient weights, nutrient values and saved labels are never sent to a server: the page loads only its own files. Google Analytics 4 (anonymous page-visit counts) runs only after you accept cookies — <code>analytics_storage</code> is denied by default (Consent Mode v2) and no recipe or nutrient value is ever sent. JSON backups and localStorage autosave stay on your device.</p>
       </details>
       <details>
         <summary>Which rounding rules does the label generator apply?</summary>
@@ -242,11 +263,11 @@
       </details>
       <details>
         <summary>Does the app store anything on a server?</summary>
-        <p>No. The page is static, loads only its own files from runlocaltools.com, and makes no network requests after loading. The only storage used is this browser's localStorage (the optional autosave) and the JSON file you download yourself. See the privacy policy.</p>
+        <p>No. Recipe and label data never leaves your browser; the only storage is this browser's localStorage (optional autosave, saved recipes, brand settings, license) and the JSON file you download yourself. The only network requests are the GA4 tag (only active with your cookie consent) and, when you activate or re-check a Pro license, Gumroad's license API. See the <a href="privacy.html">privacy policy</a>.</p>
       </details>
       <details>
-        <summary>What will NutriLabelOrbit Pro include?</summary>
-        <p>Pro is planned as a one-time $19 lifetime license: unlimited saved recipes, bilingual EN/ES labels, batch ZIP export, custom brand templates and print sheets (Avery / label stock). It is not on sale yet.</p>
+        <summary>What is NutriLabelOrbit Pro and how much does it cost?</summary>
+        <p>NutriLabelOrbit Pro is an optional one-time $19 lifetime license: unlimited saved recipes in a local library (free: 1 saved recipe), batch label ZIP (<code>nutrilabelorbit-labels.zip</code> with a PDF, SVG and JSON backup per saved recipe), a bilingual English/Spanish panel (Datos de Nutrición), and a brand logo + custom footer on exports. The free tool stays free. Buy on Gumroad at <a href="https://2chil.gumroad.com/l/nutrilabelorbit-pro" target="_blank" rel="noopener">2chil.gumroad.com/l/nutrilabelorbit-pro</a>, open the Pro section and click “Already bought? Activate license”.</p>
       </details>
     </div>
     <p style="margin-top:16px"><a href="index.html#tool">Open the tool →</a></p>
@@ -285,5 +306,6 @@
     <a href="https://leaseorbit.runlocaltools.com/">LeaseOrbit</a>
   </div>
 </footer>
+<script src="assets/consent.js" defer></script>
 </body>
 </html>
