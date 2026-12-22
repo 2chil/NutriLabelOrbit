@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NutriLabelOrbit — FDA Nutrition Facts Label &amp; Recipe Calculator</title>
+<meta name="description" content="Free browser-local FDA Nutrition Facts label generator with 21 CFR 101.9 rounding and %DV (vertical, tabular, linear) plus a recipe nutrition calculator." />
+<link rel="canonical" href="https://runlocaltools.com/NutriLabelOrbit/" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="theme-color" content="#06120d" />
+<meta property="og:site_name" content="NutriLabelOrbit" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="NutriLabelOrbit — FDA Nutrition Facts Labels &amp; Recipe Nutrition, 100% Local" />
+<meta property="og:description" content="Turn a recipe into a 2020-style Nutrition Facts panel, ingredient list and Big-9 allergen statement with 21 CFR 101.9 rounding and %DV. Recipe stays in your tab." />
+<meta property="og:url" content="https://runlocaltools.com/NutriLabelOrbit/" />
+<meta property="og:image" content="https://runlocaltools.com/NutriLabelOrbit/assets/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="NutriLabelOrbit — FDA Nutrition Facts label generator and recipe nutrition calculator" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="NutriLabelOrbit — FDA Nutrition Facts Labels &amp; Recipe Nutrition" />
+<meta name="twitter:description" content="A 21 CFR 101.9 rounding helper and recipe nutrition calculator in your browser — vertical, tabular and linear labels, PDF/SVG/PNG, no upload." />
+<meta name="twitter:image" content="https://runlocaltools.com/NutriLabelOrbit/assets/og-image.png" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://runlocaltools.com/NutriLabelOrbit/#website",
+      "name": "NutriLabelOrbit",
+      "url": "https://runlocaltools.com/NutriLabelOrbit/",
+      "description": "Free in-browser FDA Nutrition Facts label generator and recipe nutrition calculator — nothing is uploaded."
+    },
+    {
+      "@type": "WebApplication",
+      "name": "NutriLabelOrbit — FDA Nutrition Facts Label Generator & Recipe Nutrition Calculator",
+      "url": "https://runlocaltools.com/NutriLabelOrbit/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Modern browser with JavaScript (Chrome, Edge, Firefox, Safari)",
+      "offers": [
+        { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free" }
+      ],
+      "featureList": [
+        "FDA Nutrition Facts label generator in Vertical, Tabular and Linear layouts (2020+ 21 CFR 101.9 style)",
+        "Reference rounding rules and % Daily Values on a 2,000 kcal basis, with the basis shown for every nutrient",
+        "Recipe nutrition calculator with multiple ingredients, per-100 g values, built-in sample ingredient database, moisture loss and serving size",
+        "Ingredient statement sorted by weight descending and Big-9 allergen Contains statement",
+        "Vector PDF (pdf-lib), SVG and high-resolution PNG downloads with no watermark",
+        "JSON backup and restore, optional localStorage autosave, 100% browser-local processing"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://runlocaltools.com/NutriLabelOrbit/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is NutriLabelOrbit FDA-approved or a compliance certification?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Not regulatory/FDA compliance certification or laboratory analysis. Rounded values follow reference 21 CFR 101.9 rules as a helper only—verify final labels with a qualified food regulatory professional or lab." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does NutriLabelOrbit upload my recipe?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Everything runs in your browser tab. Recipe names, ingredient weights and nutrient values never leave your device: the page loads only its own files, has no analytics, no advertisements and no cookies. JSON backups and autosave stay in your browser." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which rounding rules does it apply?",
+          "acceptedAnswer": { "@type": "Answer", "text": "The reference rounding rules of 21 CFR 101.9(c): calories to the nearest 5 kcal up to 50 and nearest 10 kcal above 50; total, saturated and trans fat to the nearest 0.5 g below 5 g and nearest 1 g above 5 g; sodium to the nearest 5 mg (5-140 mg) or 10 mg (above 140 mg); cholesterol to the nearest 5 mg; carbohydrate, fiber, sugars and protein to the nearest gram; and %DV against the Daily Values for adults on a 2,000 calorie diet. Each row shows the rule that produced it." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which Nutrition Facts label layouts are included?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Three: the standard Vertical display, a Tabular display for small packages (21 CFR 101.9(d)(11) and (j)(13)(ii)(A)(1)) and a Linear (string) display for very small packages (101.9(j)(13)(ii)(A)(2)). All three use the 2020-style panel content." }
+        },
+        {
+          "@type": "Question",
+          "name": "How does the recipe calculator turn a recipe into a label?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Add each ingredient with its weight in grams and nutrient values per 100 g (pick from the built-in sample database or type your own). Set the moisture loss percentage, the serving size in grams and a household measure, then press Use for label. The tool divides the batch totals by the final cooked weight and fills every field, which the label generator rounds and converts to %DV." }
+        },
+        {
+          "@type": "Question",
+          "name": "Are the built-in ingredient values lab-accurate?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. They are sample reference values per 100 g compiled from USDA FoodData Central (public domain) typical entries. They are starting points — replace them with your supplier's spec sheet or a laboratory analysis before printing a final label." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the PDF or image have a watermark?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. The PDF is a vector document built locally with pdf-lib, and the SVG and high-resolution PNG are clean vector/raster exports. The required disclaimer is printed beneath the label artwork and in the PDF footer." }
+        },
+        {
+          "@type": "Question",
+          "name": "What will NutriLabelOrbit Pro include?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Pro is planned as a one-time $19 lifetime license: unlimited saved recipes, bilingual EN/ES labels, batch ZIP export, custom brand templates and print sheets. It is not on sale yet; the free tool stays free." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#top" aria-label="NutriLabelOrbit home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><rect x="16" y="10" width="68" height="80" rx="9" fill="#04130a"/><rect x="27" y="22" width="46" height="8" rx="2" fill="#86efac"/><rect x="27" y="36" width="46" height="4" fill="#ffffff"/><rect x="27" y="46" width="32" height="4" fill="#ffffff"/><rect x="27" y="56" width="46" height="4" fill="#ffffff"/><rect x="27" y="66" width="26" height="4" fill="#ffffff"/></svg>
+      </span>
+      <span>NutriLabel<em>Orbit</em></span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="#tool">Tool</a>
+      <a href="#how">How it works</a>
+      <a href="#pro">Pro</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="#tool" class="nav-cta">Open the tool</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero container">
+    <div class="eyebrow"><span class="dot"></span> 100% browser-local · your recipe and nutrient values stay in this tab</div>
+    <h1>FDA Nutrition Facts labels and recipe nutrition — <span class="grad">made in your browser</span>, without uploading your recipe.</h1>
+    <p class="lead">Small food makers, cottage bakeries and recipe developers have to turn a recipe into a 2020-style Nutrition Facts panel, an ingredient list in descending weight order and a Big-9 allergen statement. NutriLabelOrbit applies reference 21 CFR 101.9 rounding and % Daily Values, draws Vertical, Tabular and Linear labels, and exports vector PDF, SVG and high-resolution PNG — all in the tab.</p>
+    <div class="trust-row">
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg> 0 server uploads</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg> 21 CFR 101.9 rounding + %DV</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg> Recipe → label in one click</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg> Vector PDF · SVG · PNG · JSON backup</span>
+    </div>
+    <div class="disclaimer-bar" role="note">
+      <span class="ic" aria-hidden="true">⚠️</span>
+      <span><strong>Not regulatory/FDA compliance certification or laboratory analysis.</strong> Rounded values follow reference 21 CFR 101.9 rules as a helper only—verify final labels with a qualified food regulatory professional or lab.</span>
+    </div>
+  </section>
+
+  <section id="tool" class="container tool-shell" aria-label="Nutrition Facts label generator and recipe nutrition calculator">
+    <div class="tool-top">
+      <div class="tabs" role="tablist" aria-label="Tool sections">
+        <button class="tab active" type="button" role="tab" data-tab="label" aria-selected="true">1 · Label generator</button>
+        <button class="tab" type="button" role="tab" data-tab="recipe" aria-selected="false">2 · Recipe calculator</button>
+        <button class="tab" type="button" role="tab" data-tab="rules" aria-selected="false">3 · Rounding rules</button>
+      </div>
+      <div class="tool-actions">
+        <label class="autosave-label"><input type="checkbox" id="autosave" checked /> Autosave in this browser</label>
+        <button class="btn-secondary btn-sm" id="save-json" type="button">Save JSON</button>
+        <button class="btn-secondary btn-sm" id="load-json" type="button">Load JSON</button>
+        <input type="file" id="json-file" accept="application/json,.json" hidden />
+      </div>
+    </div>
+
+    <!-- ===================== PANEL: LABEL ===================== -->
+    <div id="panel-label" class="tab-panel" role="tabpanel" aria-label="Label generator">
+      <div class="layout-split">
+        <div class="card">
+          <h2>Nutrition Facts label</h2>
+          <p class="card-sub">Enter the amounts per serving as analyzed. Rounding and %DV are applied automatically, and the rule used for each value is shown in the rounding basis table below.</p>
+
+          <div class="form-subhead">Serving &amp; layout</div>
+          <div class="layout-pills" role="radiogroup" aria-label="Label layout">
+            <label class="layout-pill active" for="layout-vertical"><input type="radio" id="layout-vertical" name="layout" value="vertical" checked /><strong>Vertical</strong>Standard 2020 panel</label>
+            <label class="layout-pill" for="layout-tabular"><input type="radio" id="layout-tabular" name="layout" value="tabular" /><strong>Tabular</strong>Small-package table</label>
+            <label class="layout-pill" for="layout-linear"><input type="radio" id="layout-linear" name="layout" value="linear" /><strong>Linear</strong>String format</label>
+          </div>
+
+          <div class="form-grid three" style="margin-top:12px">
+            <div class="field field-wide">
+              <label for="label-product">Product name (file name only — not printed on the panel)</label>
+              <input type="text" id="label-product" maxlength="80" placeholder="e.g. Oatmeal chocolate chip cookie" />
+            </div>
+            <div class="field">
+              <label for="lbl-servings">Servings per container</label>
+              <input type="number" id="lbl-servings" min="0" step="any" value="1" />
+            </div>
+            <div class="field">
+              <label for="lbl-serving-household">Serving size — household measure</label>
+              <input type="text" id="lbl-serving-household" maxlength="40" placeholder="1 cookie / 1 cup" />
+            </div>
+            <div class="field">
+              <label for="lbl-serving-size">Serving size — metric</label>
+              <input type="number" id="lbl-serving-size" min="0" step="any" inputmode="decimal" placeholder="30" />
+            </div>
+            <div class="field">
+              <label for="lbl-serving-unit">Metric unit</label>
+              <select id="lbl-serving-unit">
+                <option value="g">g (grams)</option>
+                <option value="mL">mL (milliliters)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-subhead">Nutrients per serving — raw amounts as analyzed</div>
+          <div class="form-grid three">
+            <div class="field"><label for="n-kcal">Calories (kcal)</label><input type="number" id="n-kcal" min="0" step="any" inputmode="decimal" placeholder="145" /></div>
+            <div class="field"><label for="n-fat">Total fat (g)</label><input type="number" id="n-fat" min="0" step="any" inputmode="decimal" placeholder="7.2" /></div>
+            <div class="field"><label for="n-sat">Saturated fat (g)</label><input type="number" id="n-sat" min="0" step="any" inputmode="decimal" placeholder="3.4" /></div>
+            <div class="field"><label for="n-trans">Trans fat (g)</label><input type="number" id="n-trans" min="0" step="any" inputmode="decimal" placeholder="0.2" /></div>
+            <div class="field"><label for="n-chol">Cholesterol (mg)</label><input type="number" id="n-chol" min="0" step="any" inputmode="decimal" placeholder="18" /></div>
+            <div class="field"><label for="n-sodium">Sodium (mg)</label><input type="number" id="n-sodium" min="0" step="any" inputmode="decimal" placeholder="105" /></div>
+            <div class="field"><label for="n-carb">Total carbohydrate (g)</label><input type="number" id="n-carb" min="0" step="any" inputmode="decimal" placeholder="18.6" /></div>
+            <div class="field"><label for="n-fiber">Dietary fiber (g)</label><input type="number" id="n-fiber" min="0" step="any" inputmode="decimal" placeholder="1.2" /></div>
+            <div class="field"><label for="n-sugars">Total sugars (g)</label><input type="number" id="n-sugars" min="0" step="any" inputmode="decimal" placeholder="10.4" /></div>
+            <div class="field"><label for="n-added">Added sugars (g)</label><input type="number" id="n-added" min="0" step="any" inputmode="decimal" placeholder="8.5" /></div>
+            <div class="field"><label for="n-protein">Protein (g)</label><input type="number" id="n-protein" min="0" step="any" inputmode="decimal" placeholder="1.9" /></div>
+            <div class="field"><label for="n-vitd">Vitamin D (mcg)</label><input type="number" id="n-vitd" min="0" step="any" inputmode="decimal" placeholder="0.2" /></div>
+            <div class="field"><label for="n-calcium">Calcium (mg)</label><input type="number" id="n-calcium" min="0" step="any" inputmode="decimal" placeholder="15" /></div>
+            <div class="field"><label for="n-iron">Iron (mg)</label><input type="number" id="n-iron" min="0" step="any" inputmode="decimal" placeholder="0.8" /></div>
+            <div class="field"><label for="n-potassium">Potassium (mg)</label><input type="number" id="n-potassium" min="0" step="any" inputmode="decimal" placeholder="60" /></div>
+          </div>
+
+          <div class="preview-actions" style="margin-top:14px">
+            <button class="btn-secondary btn-sm" id="btn-sample-label" type="button">Load sample label</button>
+            <button class="btn-secondary btn-sm" id="btn-clear-label" type="button">Clear</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Label preview</h2>
+          <p class="card-sub">Live 2020-style panel. Every download is clean — no watermark — and the disclaimer is printed beneath the label artwork.</p>
+          <div class="label-preview" id="label-preview" aria-live="polite"></div>
+          <p class="label-dims" id="label-dims"></p>
+          <div class="preview-actions">
+            <button class="btn-primary btn-sm" id="dl-pdf" type="button">Download PDF</button>
+            <button class="btn-secondary btn-sm" id="dl-svg" type="button">Download SVG</button>
+            <button class="btn-secondary btn-sm" id="dl-png" type="button">Download PNG (high-res)</button>
+            <button class="btn-secondary btn-sm" id="print-label" type="button">Print</button>
+          </div>
+          <div class="hint-line">The PDF is Letter-size vector text drawn with pdf-lib (Helvetica). SVG and PNG are the label artwork plus the disclaimer line; PNG is rendered at 1200 px wide or more. The product name is used for the file name only.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Rounding basis &amp; % Daily Value</h2>
+        <p class="card-sub">How each declared value was produced from the raw per-serving amount. %DV uses the unrounded amount (21 CFR 101.9(d)(7)(ii) allows the declared or the actual amount) against the Daily Values for adults on a 2,000 kcal diet — 21 CFR 101.9(c)(9), (c)(8)(iv).</p>
+        <div class="table-scroll">
+          <table class="data-table" aria-label="Rounding basis">
+            <thead><tr><th>Nutrient</th><th>Per serving (raw)</th><th>Declared on label</th><th>% Daily Value</th><th>Rule basis</th></tr></thead>
+            <tbody id="basis-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PANEL: RECIPE ===================== -->
+    <div id="panel-recipe" class="tab-panel" role="tabpanel" aria-label="Recipe nutrition calculator" hidden>
+      <div class="card">
+        <h2>Recipe settings</h2>
+        <p class="card-sub">Enter the batch as weighed. Moisture loss reduces the final cooked weight, which concentrates nutrients per gram. Servings per batch = final weight ÷ serving size.</p>
+        <div class="form-grid three">
+          <div class="field">
+            <label for="recipe-name">Recipe / product name</label>
+            <input type="text" id="recipe-name" maxlength="80" placeholder="Oatmeal chocolate chip cookies" />
+          </div>
+          <div class="field">
+            <label for="recipe-loss">Moisture loss (%)</label>
+            <input type="number" id="recipe-loss" min="0" max="95" step="0.1" inputmode="decimal" placeholder="0" />
+          </div>
+          <div class="field">
+            <label for="recipe-serving-g">Serving size (g)</label>
+            <input type="number" id="recipe-serving-g" min="0" step="0.1" inputmode="decimal" placeholder="36" />
+          </div>
+          <div class="field">
+            <label for="recipe-household">Household measure (goes on the label)</label>
+            <input type="text" id="recipe-household" maxlength="40" placeholder="1 cookie" />
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-box"><span>Raw batch weight</span><strong id="stat-raw-weight">0 g</strong></div>
+          <div class="stat-box"><span>Moisture loss</span><strong id="stat-loss">0 %</strong></div>
+          <div class="stat-box"><span>Final cooked weight</span><strong id="stat-final-weight">0 g</strong></div>
+          <div class="stat-box"><span>Servings per batch</span><strong id="stat-servings-batch">—</strong></div>
+          <div class="stat-box"><span>Per serving</span><strong id="stat-per-serving-weight">—</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ingredients</h2>
+        <p class="card-sub">Add each ingredient with its weight in grams and its nutrient values per 100 g. Pick from the built-in sample database (USDA FoodData Central reference values, public domain) or type your own spec-sheet numbers.</p>
+        <div id="ing-rows"></div>
+        <div class="preview-actions" style="margin-top:12px">
+          <button class="btn-primary btn-sm" id="btn-add-ingredient" type="button">+ Add ingredient</button>
+          <button class="btn-secondary btn-sm" id="btn-sample-recipe" type="button">Load sample recipe</button>
+          <button class="btn-secondary btn-sm" id="btn-clear-recipe" type="button">Clear recipe</button>
+        </div>
+
+        <div class="form-subhead" style="margin-top:18px">Big-9 major allergens — checked automatically from database picks, edit freely</div>
+        <div class="allergen-grid">
+          <label class="check-opt"><input type="checkbox" id="all-milk" /> Milk</label>
+          <label class="check-opt"><input type="checkbox" id="all-eggs" /> Eggs</label>
+          <label class="check-opt"><input type="checkbox" id="all-fish" /> Fish</label>
+          <label class="check-opt"><input type="checkbox" id="all-shellfish" /> Crustacean shellfish</label>
+          <label class="check-opt"><input type="checkbox" id="all-treenuts" /> Tree nuts</label>
+          <label class="check-opt"><input type="checkbox" id="all-peanuts" /> Peanuts</label>
+          <label class="check-opt"><input type="checkbox" id="all-wheat" /> Wheat</label>
+          <label class="check-opt"><input type="checkbox" id="all-soy" /> Soybeans</label>
+          <label class="check-opt"><input type="checkbox" id="all-sesame" /> Sesame</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ingredient statement &amp; allergens</h2>
+        <div class="recipe-output-label">Ingredients — descending by weight (21 CFR 101.4)</div>
+        <div class="text-output" id="ingredient-text">Ingredients: —</div>
+        <div class="recipe-output-label">Contains statement</div>
+        <div class="text-output" id="contains-text">Contains: (no major allergens selected)</div>
+        <p class="hint-line">The 9 major food allergens are milk, eggs, fish, crustacean shellfish, tree nuts, peanuts, wheat, soybeans and sesame (FALCPA and the FASTER Act). "Contains" is a declaration of the allergen source; your own label may need additional wording — verify with a regulatory professional. The ingredient statement lists ingredients from largest to smallest by weight before cooking.</p>
+      </div>
+
+      <div class="card">
+        <h2>Per-serving nutrition from the recipe</h2>
+        <p class="card-sub">Batch totals, per-serving raw amounts, declared (rounded) values and %DV. Press "Use for label" to copy these values into the label generator.</p>
+        <div class="table-scroll">
+          <table class="data-table" aria-label="Recipe nutrition summary">
+            <thead><tr><th>Nutrient</th><th>Batch total</th><th>Per serving (raw)</th><th>Declared</th><th>% DV</th></tr></thead>
+            <tbody id="recipe-summary-body"></tbody>
+          </table>
+        </div>
+        <div class="preview-actions" style="margin-top:12px">
+          <button class="btn-primary btn-sm" id="btn-use-for-label" type="button">Use for label →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PANEL: RULES ===================== -->
+    <div id="panel-rules" class="tab-panel" role="tabpanel" aria-label="Rounding rules reference" hidden>
+      <div class="card">
+        <h2>Reference rounding rules — 21 CFR 101.9(c)</h2>
+        <p class="card-sub">These are the plain-language increments applied to every raw amount you enter. They are a helper, not a compliance determination.</p>
+        <div class="table-scroll">
+          <table class="data-table" aria-label="Rounding rules">
+            <thead><tr><th>Nutrient</th><th>Rounding rule applied</th><th>Citation</th></tr></thead>
+            <tbody>
+              <tr><td>Calories</td><td>Less than 5 kcal → 0; 50 kcal or less → nearest 5 kcal; above 50 kcal → nearest 10 kcal.</td><td class="cite">21 CFR 101.9(c)(1)</td></tr>
+              <tr><td>Total fat</td><td>Less than 0.5 g → 0; below 5 g → nearest 0.5 g; above 5 g → nearest 1 g.</td><td class="cite">21 CFR 101.9(c)(2)</td></tr>
+              <tr><td>Saturated fat</td><td>Less than 0.5 g → 0; below 5 g → nearest 0.5 g; above 5 g → nearest 1 g.</td><td class="cite">21 CFR 101.9(c)(2)(i)</td></tr>
+              <tr><td>Trans fat</td><td>Less than 0.5 g → 0; below 5 g → nearest 0.5 g; above 5 g → nearest 1 g. No %DV.</td><td class="cite">21 CFR 101.9(c)(2)(ii)</td></tr>
+              <tr><td>Cholesterol</td><td>Nearest 5 mg; less than 2 mg → 0 (2–5 mg may state "less than 5 mg").</td><td class="cite">21 CFR 101.9(c)(3)</td></tr>
+              <tr><td>Sodium</td><td>Less than 5 mg → 0; 5–140 mg → nearest 5 mg; above 140 mg → nearest 10 mg.</td><td class="cite">21 CFR 101.9(c)(4)</td></tr>
+              <tr><td>Total carbohydrate</td><td>Nearest 1 g; less than 0.5 g → 0 (less than 1 g may state "less than 1 g").</td><td class="cite">21 CFR 101.9(c)(6)</td></tr>
+              <tr><td>Dietary fiber</td><td>Nearest 1 g; less than 0.5 g → 0 (less than 1 g may state "less than 1 g").</td><td class="cite">21 CFR 101.9(c)(6)(i)</td></tr>
+              <tr><td>Total sugars</td><td>Nearest 1 g; less than 0.5 g → 0. No %DV.</td><td class="cite">21 CFR 101.9(c)(6)(ii)</td></tr>
+              <tr><td>Added sugars</td><td>Nearest 1 g; less than 0.5 g → 0. Shown as "Includes Xg Added Sugars".</td><td class="cite">21 CFR 101.9(c)(6)(iii)</td></tr>
+              <tr><td>Protein</td><td>Nearest 1 g; less than 0.5 g → 0. %DV is optional — declared only with a protein claim.</td><td class="cite">21 CFR 101.9(c)(7)</td></tr>
+              <tr><td>Vitamin D</td><td>Nearest 1 mcg (helper level). %DV: nearest 2% up to 10%, nearest 5% to 50%, nearest 10% above 50%; below 2% may be shown as 0%.</td><td class="cite">21 CFR 101.9(c)(8)(iii)–(iv)</td></tr>
+              <tr><td>Calcium</td><td>Nearest 10 mg (helper level). %DV increments as for vitamin D.</td><td class="cite">21 CFR 101.9(c)(8)(iii)–(iv)</td></tr>
+              <tr><td>Iron</td><td>Nearest 0.1 mg (helper level). %DV increments as for vitamin D.</td><td class="cite">21 CFR 101.9(c)(8)(iii)–(iv)</td></tr>
+              <tr><td>Potassium</td><td>Nearest 1 mg (helper level). %DV increments as for vitamin D.</td><td class="cite">21 CFR 101.9(c)(8)(iii)–(iv)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Daily Values used — adults and children 4+ years, 2,000 kcal diet</h2>
+        <div class="table-scroll">
+          <table class="data-table" aria-label="Daily Values">
+            <thead><tr><th>Nutrient</th><th>Daily Value</th><th>Citation</th></tr></thead>
+            <tbody>
+              <tr><td>Total Fat</td><td class="num">78 g</td><td class="cite">21 CFR 101.9(c)(9)</td></tr>
+              <tr><td>Saturated Fat</td><td class="num">20 g</td><td class="cite">21 CFR 101.9(c)(9)</td></tr>
+              <tr><td>Cholesterol</td><td class="num">300 mg</td><td class="cite">21 CFR 101.9(c)(9)</td></tr>
+              <tr><td>Sodium</td><td class="num">2,300 mg</td><td class="cite">21 CFR 101.9(c)(9)</td></tr>
+              <tr><td>Total Carbohydrate</td><td class="num">275 g</td><td class="cite">21 CFR 101.9(c)(9)</td></tr>
+              <tr><td>Dietary Fiber</td><td class="num">28 g</td><td class="cite">21 CFR 101.9(c)(9)</td></tr>
+              <tr><td>Added Sugars</td><td class="num">50 g</td><td class="cite">21 CFR 101.9(c)(9)</td></tr>
+              <tr><td>Protein</td><td class="num">50 g</td><td class="cite">21 CFR 101.9(c)(7)(iii)</td></tr>
+              <tr><td>Vitamin D</td><td class="num">20 mcg</td><td class="cite">21 CFR 101.9(c)(8)(iv)</td></tr>
+              <tr><td>Calcium</td><td class="num">1,300 mg</td><td class="cite">21 CFR 101.9(c)(8)(iv)</td></tr>
+              <tr><td>Iron</td><td class="num">18 mg</td><td class="cite">21 CFR 101.9(c)(8)(iv)</td></tr>
+              <tr><td>Potassium</td><td class="num">4,700 mg</td><td class="cite">21 CFR 101.9(c)(8)(iv)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint-line">%DV for macronutrients is the unrounded per-serving amount ÷ Daily Value × 100, rounded to the nearest whole percent (21 CFR 101.9(d)(7)(ii)). The footnote printed on the label is the 101.9(d)(9) text: "*The % Daily Value tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice."</p>
+      </div>
+
+      <div class="card">
+        <h2>Layouts and other content</h2>
+        <ul class="page-body" style="padding-left:20px;margin:0">
+          <li><strong>Vertical</strong> — the standard 2020-style Nutrition Facts display (21 CFR 101.9(d)(1)–(12)), with "Calories" bold, indented sub-nutrients and the vitamin D / calcium / iron / potassium rows.</li>
+          <li><strong>Tabular</strong> — a table-style display for small packages: 21 CFR 101.9(d)(11)(iii) and 101.9(j)(13)(ii)(A)(1).</li>
+          <li><strong>Linear</strong> — a string display for very small packages: 101.9(j)(13)(ii)(A)(2).</li>
+          <li><strong>Serving size</strong> is the amount customarily consumed and must be based on the FDA Reference Amounts (RACCs, 21 CFR 101.12). This tool does not look up RACCs — enter the serving you determined.</li>
+          <li><strong>Ingredient statement</strong> — ingredients listed in descending order of predominance by weight (21 CFR 101.4), generated in the recipe tab.</li>
+          <li><strong>Major allergens</strong> — the 9 major food allergens (FALCPA and the FASTER Act) are tracked as checkboxes and turned into a "Contains" statement.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="section container">
+    <h2>From recipe to a printable panel in three steps</h2>
+    <div class="steps">
+      <div class="step">
+        <h3>1 · Enter the recipe</h3>
+        <p>Weigh your ingredients in grams. Pick a built-in sample ingredient or type nutrient values per 100 g from your supplier's spec sheet. Set the moisture loss and serving size.</p>
+      </div>
+      <div class="step">
+        <h3>2 · Apply the reference rules</h3>
+        <p>The tool sums the batch, divides by the final cooked weight and fills the label. Each raw amount is rounded with the 21 CFR 101.9(c) increments and converted to %DV on a 2,000 kcal basis — with the basis shown for every row.</p>
+      </div>
+      <div class="step">
+        <h3>3 · Export the label</h3>
+        <p>Preview Vertical, Tabular or Linear in real time, then download the vector PDF, SVG or high-resolution PNG — no watermark. Save a JSON backup to keep the recipe on your device.</p>
+      </div>
+    </div>
+    <div class="feature-grid">
+      <div class="feature"><span class="num">A</span><h3>2020-style panel</h3><p>Servings per container, serving size, calories, total / saturated / trans fat, cholesterol, sodium, total carbohydrate, dietary fiber, total and added sugars, protein and the four declared vitamins and minerals.</p></div>
+      <div class="feature"><span class="num">B</span><h3>Rounding basis shown</h3><p>Every declared amount and %DV is displayed next to the raw value and the rule that produced it — calories, fats, sodium, cholesterol, carbohydrates and vitamin increments.</p></div>
+      <div class="feature"><span class="num">C</span><h3>Recipe calculator</h3><p>Multiple ingredients, moisture loss, serving size, batch totals, per-serving values, ingredient statement in descending weight order and a Big-9 allergen statement.</p></div>
+      <div class="feature"><span class="num">D</span><h3>Sample ingredient database</h3><p>50 common foods with values per 100 g from USDA FoodData Central (public domain) — flour, butter, milk, eggs, sugar, oats, nuts, fruit, meat and more.</p></div>
+      <div class="feature"><span class="num">E</span><h3>No upload, no account</h3><p>Recipes are trade secrets. The page loads only its own files: no analytics, no advertising, no cookies, no fonts or scripts from third parties.</p></div>
+      <div class="feature"><span class="num">F</span><h3>JSON backup &amp; autosave</h3><p>Save the label and recipe as a JSON file and restore it on any device. Optional autosave keeps the draft in this browser only.</p></div>
+    </div>
+  </section>
+
+  <section id="pro" class="section container">
+    <div class="pro-card">
+      <span class="planned-badge">Planned — not on sale yet</span>
+      <h2 style="margin:12px 0 6px">NutriLabelOrbit Pro — $19 one-time</h2>
+      <p class="muted" style="margin:0">The free tool is complete today: label generation, recipe calculator, all three layouts, PDF / SVG / PNG and JSON backup. Pro adds the conveniences a small food business reaches for next.</p>
+      <ul class="pro-list">
+        <li>Unlimited saved recipes and label profiles</li>
+        <li>Bilingual labels — English / Spanish (dual-language panel)</li>
+        <li>Batch ZIP export for a whole product line</li>
+        <li>Brand templates — logo, colors, custom panel frame</li>
+        <li>Print sheets (Avery / label stock layout)</li>
+        <li>Priority feature requests</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="faq" class="section container">
+    <h2>Questions</h2>
+    <div class="faq-list">
+      <details open>
+        <summary>Is NutriLabelOrbit FDA-approved or a compliance certification?</summary>
+        <p>No. Not regulatory/FDA compliance certification or laboratory analysis. Rounded values follow reference 21 CFR 101.9 rules as a helper only—verify final labels with a qualified food regulatory professional or lab.</p>
+      </details>
+      <details>
+        <summary>Does NutriLabelOrbit upload my recipe?</summary>
+        <p>No. Everything runs in your browser tab. Recipe names, ingredient weights and nutrient values never leave your device: the page loads only its own files, has no analytics, no advertisements and no cookies. JSON backups and autosave stay in your browser.</p>
+      </details>
+      <details>
+        <summary>Which rounding rules does it apply?</summary>
+        <p>The reference rounding rules of 21 CFR 101.9(c): calories to the nearest 5 kcal up to 50 and nearest 10 kcal above 50; total, saturated and trans fat to the nearest 0.5 g below 5 g and nearest 1 g above 5 g; sodium to the nearest 5 mg (5–140 mg) or 10 mg (above 140 mg); cholesterol to the nearest 5 mg; carbohydrate, fiber, sugars and protein to the nearest gram; and %DV against the Daily Values for adults on a 2,000 calorie diet. Each row shows the rule that produced it.</p>
+      </details>
+      <details>
+        <summary>Which Nutrition Facts label layouts are included?</summary>
+        <p>Three: the standard Vertical display, a Tabular display for small packages (21 CFR 101.9(d)(11) and (j)(13)(ii)(A)(1)) and a Linear (string) display for very small packages (101.9(j)(13)(ii)(A)(2)). All three use the 2020-style panel content.</p>
+      </details>
+      <details>
+        <summary>How does the recipe calculator turn a recipe into a label?</summary>
+        <p>Add each ingredient with its weight in grams and nutrient values per 100 g (pick from the built-in sample database or type your own). Set the moisture loss percentage, the serving size in grams and a household measure, then press "Use for label". The tool divides the batch totals by the final cooked weight and fills every field, which the label generator rounds and converts to %DV.</p>
+      </details>
+      <details>
+        <summary>Are the built-in ingredient values lab-accurate?</summary>
+        <p>No. They are sample reference values per 100 g compiled from USDA FoodData Central (public domain) typical entries. They are starting points — replace them with your supplier's spec sheet or a laboratory analysis before printing a final label.</p>
+      </details>
+      <details>
+        <summary>Does the PDF or image have a watermark?</summary>
+        <p>No. The PDF is a vector document built locally with pdf-lib, and the SVG and high-resolution PNG are clean vector/raster exports. The required disclaimer is printed beneath the label artwork and in the PDF footer.</p>
+      </details>
+      <details>
+        <summary>What will NutriLabelOrbit Pro include?</summary>
+        <p>Pro is planned as a one-time $19 lifetime license: unlimited saved recipes, bilingual EN/ES labels, batch ZIP export, custom brand templates and print sheets. It is not on sale yet; the free tool stays free.</p>
+      </details>
+    </div>
+    <p style="margin-top:14px"><a href="faq.html">Read the full FAQ →</a> · <a href="about.html">About NutriLabelOrbit</a> · <a href="privacy.html">Privacy</a></p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <strong>NutriLabelOrbit</strong> · <span>FDA Nutrition Facts labels &amp; recipe nutrition calculator — 100% in your browser.</span>
+    </div>
+    <div class="footer-links">
+      <a href="#tool">Open the tool</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://runlocaltools.com/">RunLocalTools — more private browser tools</a>
+    </div>
+  </div>
+  <div class="container">
+    <p class="footer-note">Not regulatory/FDA compliance certification or laboratory analysis. Rounded values follow reference 21 CFR 101.9 rules as a helper only—verify final labels with a qualified food regulatory professional or lab. Built-in ingredient values are sample reference data from USDA FoodData Central (public domain), not a lab result. NutriLabelOrbit is not affiliated with the U.S. Food and Drug Administration.</p>
+  </div>
+  <div class="container footer-network">
+    <span>More free local tools by <a href="https://runlocaltools.com/">RunLocalTools</a>:</span>
+    <a href="https://snipbg.runlocaltools.com/">SnipBG</a>
+    <a href="https://textorbit.runlocaltools.com/">TextOrbit</a>
+    <a href="https://signlane.runlocaltools.com/">SignLane</a>
+    <a href="https://saveimageas.runlocaltools.com/">Save Image As</a>
+    <a href="https://gridtosheet.runlocaltools.com/">GridToSheet</a>
+    <a href="https://waveorbit.runlocaltools.com/">WaveOrbit</a>
+    <a href="https://upscalenest.runlocaltools.com/">UpscaleNest</a>
+    <a href="https://invoorbit.runlocaltools.com/">InvoOrbit</a>
+  </div>
+  <div class="container footer-network">
+    <span>New from the 4th round at <a href="https://runlocaltools.com/">RunLocalTools</a>:</span>
+    <a href="https://runlocaltools.com/PayAppOrbit/">PayAppOrbit</a>
+    <a href="https://runlocaltools.com/SDSOrbit/">SDSOrbit</a>
+    <a href="https://runlocaltools.com/SuperbillOrbit/">SuperbillOrbit</a>
+    <a href="https://runlocaltools.com/LeaseOrbit/">LeaseOrbit</a>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="assets/vendor/pdf-lib.min.js"></script>
+<script src="assets/fda.js"></script>
+<script src="assets/foods.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

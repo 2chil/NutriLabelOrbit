@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FAQ — NutriLabelOrbit label generator &amp; recipe calculator</title>
+<meta name="description" content="Answers about NutriLabelOrbit: 21 CFR 101.9 rounding rules, %DV, Vertical/Tabular/Linear labels, recipe calculator, allergens, PDF export and privacy." />
+<link rel="canonical" href="https://runlocaltools.com/NutriLabelOrbit/faq.html" />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#06120d" />
+<meta property="og:site_name" content="NutriLabelOrbit" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="FAQ — NutriLabelOrbit label generator &amp; recipe calculator" />
+<meta property="og:description" content="Answers about NutriLabelOrbit: 21 CFR 101.9 rounding rules, %DV, Vertical/Tabular/Linear labels, recipe calculator, allergens, PDF export and privacy." />
+<meta property="og:url" content="https://runlocaltools.com/NutriLabelOrbit/faq.html" />
+<meta property="og:image" content="https://runlocaltools.com/NutriLabelOrbit/assets/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="FAQ — NutriLabelOrbit label generator &amp; recipe calculator" />
+<meta name="twitter:description" content="Answers about NutriLabelOrbit: 21 CFR 101.9 rounding rules, %DV, Vertical/Tabular/Linear labels, recipe calculator, allergens, PDF export and privacy." />
+<meta name="twitter:image" content="https://runlocaltools.com/NutriLabelOrbit/assets/og-image.png" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is NutriLabelOrbit free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. The label generator, the recipe nutrition calculator, all three layouts (Vertical, Tabular, Linear), the 21 CFR 101.9 rounding and %DV basis, the PDF / SVG / PNG downloads and JSON backup are free. No account, no payment and no email are required. A Pro tier at a one-time $19 is planned for multi-recipe and brand features and is not on sale yet."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is NutriLabelOrbit FDA-approved or a compliance certification?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Not regulatory/FDA compliance certification or laboratory analysis. Rounded values follow reference 21 CFR 101.9 rules as a helper only—verify final labels with a qualified food regulatory professional or lab. The tool is a document-preparation helper with reference rounding rules; it does not submit anything to the FDA and is not affiliated with the agency."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does NutriLabelOrbit upload my recipe?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Everything runs in your browser tab. Recipe names, ingredient weights, nutrient values and saved labels are never sent to a server: the page loads only its own files, has no analytics, no advertisements and no cookies. JSON backups and localStorage autosave stay on your device."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which rounding rules does the label generator apply?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Reference 21 CFR 101.9(c) increments. Calories: less than 5 kcal → 0, 50 kcal or less → nearest 5 kcal, above 50 kcal → nearest 10 kcal. Total, saturated and trans fat: less than 0.5 g → 0, below 5 g → nearest 0.5 g, above 5 g → nearest 1 g. Cholesterol: nearest 5 mg (less than 2 mg → 0). Sodium: less than 5 mg → 0, 5–140 mg → nearest 5 mg, above 140 mg → nearest 10 mg. Carbohydrate, fiber, total sugars, added sugars and protein: nearest 1 g (less than 0.5 g → 0). Vitamin D, calcium, iron and potassium use helper increments (1 mcg, 10 mg, 0.1 mg, 1 mg) and the 101.9(c)(8)(iii) %DV increments. Every declared value is shown with its raw amount and the rule that produced it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How is %DV calculated?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For macronutrients, %DV is the unrounded per-serving amount divided by the Daily Value × 100, rounded to the nearest whole percent (21 CFR 101.9(d)(7)(ii) allows the declared or the actual amount). Daily Values for adults on a 2,000 kcal diet: total fat 78 g, saturated fat 20 g, cholesterol 300 mg, sodium 2,300 mg, total carbohydrate 275 g, dietary fiber 28 g, added sugars 50 g and protein 50 g; vitamin D 20 mcg, calcium 1,300 mg, iron 18 mg and potassium 4,700 mg (101.9(c)(9), (c)(8)(iv)). Vitamin and mineral percentages use the 2 / 5 / 10-percent increments of 101.9(c)(8)(iii), and values below 2% are shown as 0%."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which Nutrition Facts layouts are included?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Three. Vertical is the standard 2020-style panel (21 CFR 101.9(d)(1)–(12)). Tabular is a table-style display for small packages (101.9(d)(11)(iii) and 101.9(j)(13)(ii)(A)(1)). Linear is the string display for very small packages (101.9(j)(13)(ii)(A)(2))."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are the built-in ingredient values lab-accurate?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. They are sample reference values per 100 g of edible portion compiled from USDA FoodData Central (public domain) typical entries — about 50 common baking, dairy, grain, produce, meat and pantry items. They are starting points: replace them with your supplier's spec sheet or a laboratory analysis before printing a final label. You can type any value per 100 g in the ingredient editor."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does the recipe calculator turn a recipe into a label?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Add each ingredient with its weight in grams and nutrient values per 100 g. Set the moisture loss percentage, the serving size in grams and a household measure. The tool sums the batch, reduces the weight for moisture loss and divides the totals by the final cooked weight to get values per serving. Press \"Use for label\" to copy those values into the label generator, where rounding and %DV are applied."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How are the ingredient statement and allergen statement made?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The ingredient statement lists the named ingredients in descending order of weight (21 CFR 101.4). The 9 major food allergens — milk, eggs, fish, crustacean shellfish, tree nuts, peanuts, wheat, soybeans and sesame (FALCPA and the FASTER Act) — are offered as checkboxes; choosing a database ingredient pre-checks the allergens recorded for it, and the checked boxes become the \"Contains:\" line. Edit the checkboxes freely and verify against your formula."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the label include serving size requirements?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The tool prints the serving size you enter (household measure + grams or milliliters) and the servings per container. It does not look up the FDA Reference Amounts Customarily Consumed (RACCs) in 21 CFR 101.12 or the serving-size rules in 101.9(b) — determine your serving size from the regulation or a regulatory professional and enter it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the PDF watermarked? Can I print it?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No watermark. The PDF is a Letter-size vector document built locally with pdf-lib (Helvetica text, no images), SVG is the clean vector label, and PNG is rendered at 1200 px wide or more. The required disclaimer is printed beneath the label artwork and in the PDF footer. A Print button opens the print dialog for the label artwork."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I save my work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use Save JSON to download the label and recipe state as a backup and Load JSON to restore it on any device. With Autosave on, the draft is also kept in this browser's local storage only. Clear buttons reset the label or recipe."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the tool check nutrient content claims or health claims?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It does not evaluate \"low fat\", \"good source of calcium\" or other claim criteria in 21 CFR 101.13 and 101.54, and it does not run FDA labeling compliance checks. If you put a claim on a label, check it separately."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What about protein %DV?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The label shows protein grams without a %DV. 21 CFR 101.9(c)(7) allows a protein %DV only when a protein claim is made or the food is for infants and children under 4; the rounding basis table still shows the optional percentage for reference."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the app store anything on a server?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The page is static, loads only its own files from runlocaltools.com, and makes no network requests after loading. The only storage used is this browser's localStorage (the optional autosave) and the JSON file you download yourself. See the privacy policy."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What will NutriLabelOrbit Pro include?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Pro is planned as a one-time $19 lifetime license: unlimited saved recipes, bilingual EN/ES labels, batch ZIP export, custom brand templates and print sheets (Avery / label stock). It is not on sale yet."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="NutriLabelOrbit home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 100 100"><rect x="16" y="10" width="68" height="80" rx="9" fill="#04130a"/><rect x="27" y="22" width="46" height="8" rx="2" fill="#86efac"/><rect x="27" y="36" width="46" height="4" fill="#ffffff"/><rect x="27" y="46" width="32" height="4" fill="#ffffff"/><rect x="27" y="56" width="46" height="4" fill="#ffffff"/><rect x="27" y="66" width="26" height="4" fill="#ffffff"/></svg></span>
+      <span>NutriLabel<em>Orbit</em></span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html#tool">Tool</a>
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#pro">Pro</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="index.html#tool" class="nav-cta">Open the tool</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page-body">
+  <div class="container-narrow">
+    <a class="back-link" href="index.html">← Back to NutriLabelOrbit</a>
+    <h1>Frequently asked questions</h1>
+    <p class="muted">FDA Nutrition Facts label generator &amp; recipe nutrition calculator</p>
+    <div class="disclaimer-inline"><strong>Not regulatory/FDA compliance certification or laboratory analysis.</strong> Rounded values follow reference 21 CFR 101.9 rules as a helper only—verify final labels with a qualified food regulatory professional or lab.</div>
+    <div class="faq-list">
+      <details open>
+        <summary>Is NutriLabelOrbit free?</summary>
+        <p>Yes. The label generator, the recipe nutrition calculator, all three layouts (Vertical, Tabular, Linear), the 21 CFR 101.9 rounding and %DV basis, the PDF / SVG / PNG downloads and JSON backup are free. No account, no payment and no email are required. A Pro tier at a one-time $19 is planned for multi-recipe and brand features and is not on sale yet.</p>
+      </details>
+      <details>
+        <summary>Is NutriLabelOrbit FDA-approved or a compliance certification?</summary>
+        <p>No. Not regulatory/FDA compliance certification or laboratory analysis. Rounded values follow reference 21 CFR 101.9 rules as a helper only—verify final labels with a qualified food regulatory professional or lab. The tool is a document-preparation helper with reference rounding rules; it does not submit anything to the FDA and is not affiliated with the agency.</p>
+      </details>
+      <details>
+        <summary>Does NutriLabelOrbit upload my recipe?</summary>
+        <p>No. Everything runs in your browser tab. Recipe names, ingredient weights, nutrient values and saved labels are never sent to a server: the page loads only its own files, has no analytics, no advertisements and no cookies. JSON backups and localStorage autosave stay on your device.</p>
+      </details>
+      <details>
+        <summary>Which rounding rules does the label generator apply?</summary>
+        <p>Reference 21 CFR 101.9(c) increments. Calories: less than 5 kcal → 0, 50 kcal or less → nearest 5 kcal, above 50 kcal → nearest 10 kcal. Total, saturated and trans fat: less than 0.5 g → 0, below 5 g → nearest 0.5 g, above 5 g → nearest 1 g. Cholesterol: nearest 5 mg (less than 2 mg → 0). Sodium: less than 5 mg → 0, 5–140 mg → nearest 5 mg, above 140 mg → nearest 10 mg. Carbohydrate, fiber, total sugars, added sugars and protein: nearest 1 g (less than 0.5 g → 0). Vitamin D, calcium, iron and potassium use helper increments (1 mcg, 10 mg, 0.1 mg, 1 mg) and the 101.9(c)(8)(iii) %DV increments. Every declared value is shown with its raw amount and the rule that produced it.</p>
+      </details>
+      <details>
+        <summary>How is %DV calculated?</summary>
+        <p>For macronutrients, %DV is the unrounded per-serving amount divided by the Daily Value × 100, rounded to the nearest whole percent (21 CFR 101.9(d)(7)(ii) allows the declared or the actual amount). Daily Values for adults on a 2,000 kcal diet: total fat 78 g, saturated fat 20 g, cholesterol 300 mg, sodium 2,300 mg, total carbohydrate 275 g, dietary fiber 28 g, added sugars 50 g and protein 50 g; vitamin D 20 mcg, calcium 1,300 mg, iron 18 mg and potassium 4,700 mg (101.9(c)(9), (c)(8)(iv)). Vitamin and mineral percentages use the 2 / 5 / 10-percent increments of 101.9(c)(8)(iii), and values below 2% are shown as 0%.</p>
+      </details>
+      <details>
+        <summary>Which Nutrition Facts layouts are included?</summary>
+        <p>Three. Vertical is the standard 2020-style panel (21 CFR 101.9(d)(1)–(12)). Tabular is a table-style display for small packages (101.9(d)(11)(iii) and 101.9(j)(13)(ii)(A)(1)). Linear is the string display for very small packages (101.9(j)(13)(ii)(A)(2)).</p>
+      </details>
+      <details>
+        <summary>Are the built-in ingredient values lab-accurate?</summary>
+        <p>No. They are sample reference values per 100 g of edible portion compiled from USDA FoodData Central (public domain) typical entries — about 50 common baking, dairy, grain, produce, meat and pantry items. They are starting points: replace them with your supplier's spec sheet or a laboratory analysis before printing a final label. You can type any value per 100 g in the ingredient editor.</p>
+      </details>
+      <details>
+        <summary>How does the recipe calculator turn a recipe into a label?</summary>
+        <p>Add each ingredient with its weight in grams and nutrient values per 100 g. Set the moisture loss percentage, the serving size in grams and a household measure. The tool sums the batch, reduces the weight for moisture loss and divides the totals by the final cooked weight to get values per serving. Press "Use for label" to copy those values into the label generator, where rounding and %DV are applied.</p>
+      </details>
+      <details>
+        <summary>How are the ingredient statement and allergen statement made?</summary>
+        <p>The ingredient statement lists the named ingredients in descending order of weight (21 CFR 101.4). The 9 major food allergens — milk, eggs, fish, crustacean shellfish, tree nuts, peanuts, wheat, soybeans and sesame (FALCPA and the FASTER Act) — are offered as checkboxes; choosing a database ingredient pre-checks the allergens recorded for it, and the checked boxes become the "Contains:" line. Edit the checkboxes freely and verify against your formula.</p>
+      </details>
+      <details>
+        <summary>Does the label include serving size requirements?</summary>
+        <p>The tool prints the serving size you enter (household measure + grams or milliliters) and the servings per container. It does not look up the FDA Reference Amounts Customarily Consumed (RACCs) in 21 CFR 101.12 or the serving-size rules in 101.9(b) — determine your serving size from the regulation or a regulatory professional and enter it.</p>
+      </details>
+      <details>
+        <summary>Is the PDF watermarked? Can I print it?</summary>
+        <p>No watermark. The PDF is a Letter-size vector document built locally with pdf-lib (Helvetica text, no images), SVG is the clean vector label, and PNG is rendered at 1200 px wide or more. The required disclaimer is printed beneath the label artwork and in the PDF footer. A Print button opens the print dialog for the label artwork.</p>
+      </details>
+      <details>
+        <summary>How do I save my work?</summary>
+        <p>Use Save JSON to download the label and recipe state as a backup and Load JSON to restore it on any device. With Autosave on, the draft is also kept in this browser's local storage only. Clear buttons reset the label or recipe.</p>
+      </details>
+      <details>
+        <summary>Does the tool check nutrient content claims or health claims?</summary>
+        <p>No. It does not evaluate "low fat", "good source of calcium" or other claim criteria in 21 CFR 101.13 and 101.54, and it does not run FDA labeling compliance checks. If you put a claim on a label, check it separately.</p>
+      </details>
+      <details>
+        <summary>What about protein %DV?</summary>
+        <p>The label shows protein grams without a %DV. 21 CFR 101.9(c)(7) allows a protein %DV only when a protein claim is made or the food is for infants and children under 4; the rounding basis table still shows the optional percentage for reference.</p>
+      </details>
+      <details>
+        <summary>Does the app store anything on a server?</summary>
+        <p>No. The page is static, loads only its own files from runlocaltools.com, and makes no network requests after loading. The only storage used is this browser's localStorage (the optional autosave) and the JSON file you download yourself. See the privacy policy.</p>
+      </details>
+      <details>
+        <summary>What will NutriLabelOrbit Pro include?</summary>
+        <p>Pro is planned as a one-time $19 lifetime license: unlimited saved recipes, bilingual EN/ES labels, batch ZIP export, custom brand templates and print sheets (Avery / label stock). It is not on sale yet.</p>
+      </details>
+    </div>
+    <p style="margin-top:16px"><a href="index.html#tool">Open the tool →</a></p>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div><strong>NutriLabelOrbit</strong> · <span>FDA Nutrition Facts labels &amp; recipe nutrition calculator — 100% in your browser.</span></div>
+    <div class="footer-links">
+      <a href="index.html#tool">Open the tool</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://runlocaltools.com/">RunLocalTools — more private browser tools</a>
+    </div>
+  </div>
+  <div class="container">
+    <p class="footer-note">Not regulatory/FDA compliance certification or laboratory analysis. Rounded values follow reference 21 CFR 101.9 rules as a helper only—verify final labels with a qualified food regulatory professional or lab. Built-in ingredient values are sample reference data from USDA FoodData Central (public domain), not a lab result. NutriLabelOrbit is not affiliated with the U.S. Food and Drug Administration.</p>
+  </div>
+  <div class="container footer-network">
+    <span>More free local tools by <a href="https://runlocaltools.com/">RunLocalTools</a>:</span>
+    <a href="https://snipbg.runlocaltools.com/">SnipBG</a>
+    <a href="https://textorbit.runlocaltools.com/">TextOrbit</a>
+    <a href="https://signlane.runlocaltools.com/">SignLane</a>
+    <a href="https://saveimageas.runlocaltools.com/">Save Image As</a>
+    <a href="https://gridtosheet.runlocaltools.com/">GridToSheet</a>
+    <a href="https://waveorbit.runlocaltools.com/">WaveOrbit</a>
+    <a href="https://upscalenest.runlocaltools.com/">UpscaleNest</a>
+    <a href="https://invoorbit.runlocaltools.com/">InvoOrbit</a>
+  </div>
+  <div class="container footer-network">
+    <span>New from the 4th round at <a href="https://runlocaltools.com/">RunLocalTools</a>:</span>
+    <a href="https://runlocaltools.com/PayAppOrbit/">PayAppOrbit</a>
+    <a href="https://runlocaltools.com/SDSOrbit/">SDSOrbit</a>
+    <a href="https://runlocaltools.com/SuperbillOrbit/">SuperbillOrbit</a>
+    <a href="https://runlocaltools.com/LeaseOrbit/">LeaseOrbit</a>
+  </div>
+</footer>
+</body>
+</html>
