@@ -89,10 +89,12 @@ async def dl(page, selector, timeout=60000):
 async def main():
     st, _, loc = fetch("https://2chil.github.io/NutriLabelOrbit/", follow=False)
     check("2chil.github.io/NutriLabelOrbit/ -> 301", st == 301, st)
-    if loc and loc.rstrip("/") != BASE.rstrip("/"):
-        st2, _, loc2 = fetch(loc, follow=False)
-        check("legacy URL -> 301", st2 == 301, st2)
-        loc = loc2
+    hops = 0
+    while st == 301 and loc and loc.rstrip("/") != BASE.rstrip("/") and hops < 4:
+        st, _, loc = fetch(loc, follow=False)
+        hops += 1
+        print("info: redirect hop", hops, st, loc)
+    check("legacy URL chain ends at https subdomain", hops >= 1 and loc.rstrip("/") == BASE.rstrip("/"), (hops, st, loc))
     check("redirect target is https://nutrilabelorbit.runlocaltools.com/", loc.rstrip("/") == BASE.rstrip("/"), loc)
 
     for path in ["", "about.html", "faq.html", "privacy.html", "robots.txt", "sitemap.xml",
