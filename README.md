@@ -2,7 +2,7 @@
 
 **FDA Nutrition Facts label generator & recipe nutrition calculator — 100% in your browser.**
 
-Live: https://runlocaltools.com/NutriLabelOrbit/
+Live: https://nutrilabelorbit.runlocaltools.com/
 
 NutriLabelOrbit is a free, static web tool for small food businesses, cottage bakeries and recipe developers. It turns a recipe (ingredient weights + nutrient values per 100 g) into a 2020-style Nutrition Facts panel in Vertical, Tabular or Linear layout, applies reference 21 CFR 101.9 rounding and % Daily Values with the basis shown for every nutrient, builds an ingredient statement in descending weight order and a Big-9 allergen statement, and exports vector PDF, SVG and high-resolution PNG. Every byte of recipe data stays in the browser tab: no upload, no account, no analytics, no cookies.
 

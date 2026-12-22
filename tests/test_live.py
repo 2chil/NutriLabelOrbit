@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""NutriLabelOrbit live end-to-end test against https://runlocaltools.com/NutriLabelOrbit/ .
+"""NutriLabelOrbit live end-to-end test against https://nutrilabelorbit.runlocaltools.com/ .
 
 Verifies the deployed GitHub Pages site:
-  * 2chil.github.io/NutriLabelOrbit/ -> 301 -> https://runlocaltools.com/NutriLabelOrbit/
+  * 2chil.github.io/NutriLabelOrbit/ -> 301 -> https://nutrilabelorbit.runlocaltools.com/
   * all static pages/assets 200, canonical + JSON-LD + sitemap + robots live
   * sample label rounding & %DV in the preview (150 kcal, Total Fat 7g 9%, Includes 9g Added Sugars 17% ...)
   * vertical / tabular / linear switching
@@ -36,7 +36,7 @@ OUT = ROOT.parent / "test-output"
 SHOTS.mkdir(parents=True, exist_ok=True)
 OUT.mkdir(parents=True, exist_ok=True)
 
-BASE = "https://runlocaltools.com/NutriLabelOrbit/"
+BASE = "https://nutrilabelorbit.runlocaltools.com/"
 DISCLAIMER = ("Not regulatory/FDA compliance certification or laboratory analysis. Rounded values follow "
               "reference 21 CFR 101.9 rules as a helper only—verify final labels with a qualified food "
               "regulatory professional or lab.")
@@ -93,7 +93,7 @@ async def main():
         st2, _, loc2 = fetch(loc, follow=False)
         check("legacy URL -> 301", st2 == 301, st2)
         loc = loc2
-    check("redirect target is https://runlocaltools.com/NutriLabelOrbit/", loc.rstrip("/") == BASE.rstrip("/"), loc)
+    check("redirect target is https://nutrilabelorbit.runlocaltools.com/", loc.rstrip("/") == BASE.rstrip("/"), loc)
 
     for path in ["", "about.html", "faq.html", "privacy.html", "robots.txt", "sitemap.xml",
                  "assets/style.css", "assets/app.js", "assets/fda.js", "assets/foods.js",
@@ -103,8 +103,8 @@ async def main():
 
     st, idx, _ = fetch(BASE)
     idx = idx.decode("utf-8", "ignore")
-    check("live canonical", '<link rel="canonical" href="https://runlocaltools.com/NutriLabelOrbit/"' in idx)
-    check("live og:image", "https://runlocaltools.com/NutriLabelOrbit/assets/og-image.png" in idx)
+    check("live canonical", '<link rel="canonical" href="https://nutrilabelorbit.runlocaltools.com/"' in idx)
+    check("live og:image", "https://nutrilabelorbit.runlocaltools.com/assets/og-image.png" in idx)
     check("live disclaimer in html", DISCLAIMER in norm(idx))
     check("live JSON-LD WebApplication", '"@type": "WebApplication"' in idx and '"@type": "FAQPage"' in idx)
     st, sm, _ = fetch(BASE + "sitemap.xml")
@@ -113,7 +113,7 @@ async def main():
     locs = [e.text for e in root.findall(".//s:loc", ns)]
     check("live sitemap 4 URLs", len(locs) == 4 and locs[0] == BASE, locs)
     st, rb, _ = fetch(BASE + "robots.txt")
-    check("live robots sitemap", b"Sitemap: https://runlocaltools.com/NutriLabelOrbit/sitemap.xml" in rb)
+    check("live robots sitemap", b"Sitemap: https://nutrilabelorbit.runlocaltools.com/sitemap.xml" in rb)
     st, og, _ = fetch(BASE + "assets/og-image.png")
     check("live og-image 1200x630 PNG", og[:8] == b"\x89PNG\r\n\x1a\n" and int.from_bytes(og[16:20], "big") == 1200 and int.from_bytes(og[20:24], "big") == 630)
 
@@ -231,8 +231,8 @@ async def main():
         check("live JSON restore", (await page.input_value("#label-product")) == "Live Backup Cookie" and "Total Fat 7g" in norm(await page.inner_text("#label-preview")))
 
         # network audit
-        bad = [r for r in reqs if r["method"] != "GET" or r["post"] or not r["url"].startswith("https://runlocaltools.com/NutriLabelOrbit/")]
-        check("live: all requests GET to runlocaltools.com/NutriLabelOrbit/", len(bad) == 0, bad[:4])
+        bad = [r for r in reqs if r["method"] != "GET" or r["post"] or not r["url"].startswith("https://nutrilabelorbit.runlocaltools.com/")]
+        check("live: all requests GET to nutrilabelorbit.runlocaltools.com/", len(bad) == 0, bad[:4])
         check("live: no cookies", len(await ctx.cookies()) == 0)
         check("live: zero console/page errors", len(errs) == 0, errs[:4])
         await ctx.close()

@@ -42,7 +42,7 @@ OUT = ROOT.parent / "test-output"
 SHOTS.mkdir(parents=True, exist_ok=True)
 OUT.mkdir(parents=True, exist_ok=True)
 
-CANONICAL = "https://runlocaltools.com/NutriLabelOrbit/"
+CANONICAL = "https://nutrilabelorbit.runlocaltools.com/"
 DISCLAIMER = ("Not regulatory/FDA compliance certification or laboratory analysis. Rounded values follow "
               "reference 21 CFR 101.9 rules as a helper only—verify final labels with a qualified food "
               "regulatory professional or lab.")
@@ -166,7 +166,7 @@ def static_checks(base):
         check("description <= 165 chars: " + p, len(d) <= 165, len(d))
 
     srcs = re.findall(r'<(?:script|link|img)[^>]+(?:src|href)="([^"]+)"', idx)
-    ext = [s for s in srcs if s.startswith("http") and "runlocaltools.com/NutriLabelOrbit/" not in s]
+    ext = [s for s in srcs if s.startswith("http") and "nutrilabelorbit.runlocaltools.com/" not in s]
     check("no third-party script/style/img on index", len(ext) == 0, ext)
 
     check("Pro planned $19 not on sale", "Planned — not on sale yet" in idx and "$19" in idx and "not on sale yet" in idx)

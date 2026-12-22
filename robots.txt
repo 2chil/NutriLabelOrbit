@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://runlocaltools.com/NutriLabelOrbit/sitemap.xml
+Sitemap: https://nutrilabelorbit.runlocaltools.com/sitemap.xml
