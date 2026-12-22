@@ -109,7 +109,7 @@ async def choose_consent(page, value):
 async def main():
     st, _, loc = fetch("https://2chil.github.io/NutriLabelOrbit/", follow=False)
     check("2chil.github.io/NutriLabelOrbit/ -> 301", st == 301, st)
-    hops = 0
+    hops = 1 if (st == 301 and loc) else 0
     while st == 301 and loc and loc.rstrip("/") != BASE.rstrip("/") and hops < 4:
         st, _, loc = fetch(loc, follow=False)
         hops += 1
