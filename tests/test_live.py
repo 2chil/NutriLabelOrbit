@@ -142,7 +142,7 @@ async def main():
         st2, body2, _ = fetch(BASE + pth)
         h2 = body2.decode("utf-8", "ignore")
         ok = (st2 == 200 and ('<link rel="canonical" href="' + BASE + pth + '"') in h2 and "FAQPage" in h2
-              and "BreadcrumbList" in h2 and 'href="index.html#tool"' in h2 and GA_ID in h2 and DISCLAIMER in norm(h2))
+              and "BreadcrumbList" in h2 and 'href="/#tool"' in h2 and GA_ID in h2 and DISCLAIMER in norm(h2))
         check("live pSEO page: " + pth, ok, st2)
     st, sm, _ = fetch(BASE + "sitemap.xml")
     root = ET.fromstring(sm)

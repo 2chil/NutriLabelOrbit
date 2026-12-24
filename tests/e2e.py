@@ -238,7 +238,7 @@ def static_checks(base):
             check("pSEO JSON-LD FAQPage+BreadcrumbList+WebPage+SoftwareApplication " + p, ok, list(by_type.keys()))
         except Exception as e:
             check("pSEO JSON-LD parse " + p, False, str(e))
-        check("pSEO main tool CTA " + p, 'href="index.html#tool"' in h)
+        check("pSEO main tool CTA " + p, 'href="/#tool"' in h)
         t = re.search(r"<title>(.*?)</title>", h, re.S).group(1)
         d = re.search(r'<meta name="description" content="(.*?)"', h, re.S).group(1)
         check("pSEO title <= 75: " + p, len(t) <= 75, len(t))
