@@ -28,7 +28,8 @@ The page loads only its own static files (`index.html`, `assets/style.css`, `ass
 index.html                 landing + tool (3 tabs: Label generator / Recipe calculator / Rounding rules)
 about.html, faq.html, privacy.html, 404.html
 fda-nutrition-facts-label-generator.html, recipe-nutrition-calculator.html,
-free-nutrition-label-maker.html, tabular-linear-nutrition-label.html   long-tail pSEO guide pages
+free-nutrition-label-maker.html, tabular-linear-nutrition-label.html,
+recipal-alternative.html   long-tail pSEO guide pages
 assets/app.js              UI, label layouts (SVG + pdf-lib drawing), recipe calculator, saved library, batch ZIP, brand/bilingual, JSON, autosave, GA4 events
 assets/pro.js              Gumroad Pro license activation (window.NutriLabelPro; product ID P6gJPkgGKE1CnJOEIBuxQA==)
 assets/consent.js          cookie consent banner (Consent Mode v2, key nutrilabelorbit_consent)

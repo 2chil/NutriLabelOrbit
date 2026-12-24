@@ -98,9 +98,9 @@ def png_size(data):
 
 PAGES = ["index.html", "about.html", "faq.html", "privacy.html", "404.html",
          "fda-nutrition-facts-label-generator.html", "recipe-nutrition-calculator.html",
-         "free-nutrition-label-maker.html", "tabular-linear-nutrition-label.html"]
+         "free-nutrition-label-maker.html", "tabular-linear-nutrition-label.html", "recipal-alternative.html"]
 PSEO = ["fda-nutrition-facts-label-generator.html", "recipe-nutrition-calculator.html",
-        "free-nutrition-label-maker.html", "tabular-linear-nutrition-label.html"]
+        "free-nutrition-label-maker.html", "tabular-linear-nutrition-label.html", "recipal-alternative.html"]
 ASSETS = ["assets/style.css", "assets/app.js", "assets/fda.js", "assets/foods.js",
           "assets/vendor/pdf-lib.min.js", "assets/og-image.png", "assets/favicon.svg",
           "assets/consent.js", "assets/pro.js"]
@@ -174,8 +174,9 @@ def static_checks(base):
     locs = [e.text for e in root.findall(".//s:loc", ns)]
     expected_locs = [CANONICAL, CANONICAL + "fda-nutrition-facts-label-generator.html", CANONICAL + "recipe-nutrition-calculator.html",
                      CANONICAL + "free-nutrition-label-maker.html", CANONICAL + "tabular-linear-nutrition-label.html",
+                     CANONICAL + "recipal-alternative.html",
                      CANONICAL + "faq.html", CANONICAL + "about.html", CANONICAL + "privacy.html"]
-    check("sitemap 8 URLs", locs == expected_locs, locs)
+    check("sitemap 9 URLs", locs == expected_locs, locs)
     st, rb = http_get(base + "/robots.txt")
     check("robots sitemap line", ("Sitemap: " + CANONICAL + "sitemap.xml").encode() in rb)
 

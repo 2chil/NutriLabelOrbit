@@ -122,7 +122,7 @@ async def main():
                  "assets/vendor/pdf-lib.min.js", "assets/og-image.png", "assets/favicon.svg", "404.html",
                  "assets/consent.js", "assets/pro.js",
                  "fda-nutrition-facts-label-generator.html", "recipe-nutrition-calculator.html",
-                 "free-nutrition-label-maker.html", "tabular-linear-nutrition-label.html"]:
+                 "free-nutrition-label-maker.html", "tabular-linear-nutrition-label.html", "recipal-alternative.html"]:
         st, body, _ = fetch(BASE + path)
         check("live 200: /" + path, st == 200 and len(body) > 0, st)
 
@@ -138,7 +138,7 @@ async def main():
     check("live: Pro live on Gumroad $19", "https://2chil.gumroad.com/l/nutrilabelorbit-pro" in idx and "$19" in idx
           and 'id="proModal"' in idx and "Already bought? Activate license" in idx)
     for pth in ["fda-nutrition-facts-label-generator.html", "recipe-nutrition-calculator.html",
-                "free-nutrition-label-maker.html", "tabular-linear-nutrition-label.html"]:
+                "free-nutrition-label-maker.html", "tabular-linear-nutrition-label.html", "recipal-alternative.html"]:
         st2, body2, _ = fetch(BASE + pth)
         h2 = body2.decode("utf-8", "ignore")
         ok = (st2 == 200 and ('<link rel="canonical" href="' + BASE + pth + '"') in h2 and "FAQPage" in h2
@@ -148,9 +148,9 @@ async def main():
     root = ET.fromstring(sm)
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text for e in root.findall(".//s:loc", ns)]
-    check("live sitemap 8 URLs", len(locs) == 8 and locs[0] == BASE and (BASE + "fda-nutrition-facts-label-generator.html") in locs
+    check("live sitemap 9 URLs", len(locs) == 9 and locs[0] == BASE and (BASE + "fda-nutrition-facts-label-generator.html") in locs
           and (BASE + "recipe-nutrition-calculator.html") in locs and (BASE + "free-nutrition-label-maker.html") in locs
-          and (BASE + "tabular-linear-nutrition-label.html") in locs, locs)
+          and (BASE + "tabular-linear-nutrition-label.html") in locs and (BASE + "recipal-alternative.html") in locs, locs)
     st, rb, _ = fetch(BASE + "robots.txt")
     check("live robots sitemap", b"Sitemap: https://nutrilabelorbit.runlocaltools.com/sitemap.xml" in rb)
     st, og, _ = fetch(BASE + "assets/og-image.png")
